@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createStackNavigator } from '@react-navigation/stack';
@@ -7,7 +7,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../lib/theme';
 import { ministryById } from '../lib/brand';
 import { useAuthStore } from '../store';
-import AuthScreen from '../screens/AuthScreen';
+import { api } from '../services/api';
+import { localUser, LOCAL_TOKEN } from '../lib/localSession';
 import DashboardScreen from '../screens/DashboardScreen';
 import MediaScreen from '../screens/MediaScreen';
 import PrayerScreen from '../screens/PrayerScreen';
@@ -155,11 +156,32 @@ function HomeStack() {
 }
 
 export default function AppNavigator() {
-  const token = useAuthStore((s) => s.token);
   const hydrated = useAuthStore((s) => s.hydrated);
+  const setAuth = useAuthStore((s) => s.setAuth);
+
+  /* Open access for the showcase: no sign-in screen. The app asks the API for a
+     session on launch (the server accepts any credentials for now) so every
+     signed-in endpoint still has a token to work with. */
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await api<{ token: string; user: any }>('/auth/login', {
+          method: 'POST',
+          body: { email: 'guest@joyministries.local', password: 'guest' },
+        });
+        if (!cancelled) setAuth(res.token, res.user);
+      } catch {
+        /* Offline or the tunnel is down: open the app with a local showcase
+           session so a network hiccup never blocks the door. */
+        if (!cancelled) setAuth(LOCAL_TOKEN, localUser());
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [setAuth]);
 
   /* The persisted session is read from storage on first paint; hold the blank
-     ground rather than flashing the sign-in screen at a signed-in member. */
+     ground for the one frame it takes. */
   if (!hydrated) return <View style={{ flex: 1, backgroundColor: palette.canvas }} />;
 
   return (
@@ -173,15 +195,9 @@ export default function AppNavigator() {
         cardStyle: { backgroundColor: palette.canvas },
       }}
     >
-      {token ? (
-        <>
-          <Stack.Screen name="Main" component={MainTabs} />
-          <Stack.Screen name="Bookstore" component={BookstoreScreen} options={{ headerShown: true, title: 'Bookstore' }} />
-          <Stack.Screen name="BibleSchool" component={BibleSchoolScreen} options={{ headerShown: true, title: 'Bible School' }} />
-        </>
-      ) : (
-        <Stack.Screen name="Auth" component={AuthScreen} />
-      )}
+      <Stack.Screen name="Main" component={MainTabs} />
+      <Stack.Screen name="Bookstore" component={BookstoreScreen} options={{ headerShown: true, title: 'Bookstore' }} />
+      <Stack.Screen name="BibleSchool" component={BibleSchoolScreen} options={{ headerShown: true, title: 'Bible School' }} />
     </Stack.Navigator>
   );
 }
