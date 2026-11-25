@@ -1,16 +1,22 @@
 import Constants from 'expo-constants';
+import { useAuthStore } from '../store';
 
 const ENV = Constants.expoConfig?.extra ?? {};
 export const API_BASE = process.env.EXPO_PUBLIC_API_BASE || ENV.API_BASE || 'http://localhost:38799';
 
-let mockToken: string | null = null;
+/**
+ * The session token lives in the auth store (persisted), so requests just read
+ * it. `setToken` stays as an escape hatch for scripts and tests.
+ */
+let overrideToken: string | null = null;
 
-export function setToken(t: string | null) { mockToken = t; }
-export function getToken() { return mockToken; }
+export function setToken(t: string | null) { overrideToken = t; }
+export function getToken() { return overrideToken ?? useAuthStore.getState().token; }
 
 function headers(extra: Record<string,string> = {}) {
   const h: Record<string,string> = { 'Content-Type': 'application/json', ...extra };
-  if (mockToken) h.Authorization = `Bearer ${mockToken}`;
+  const token = getToken();
+  if (token) h.Authorization = `Bearer ${token}`;
   return h;
 }
 
@@ -23,7 +29,14 @@ export async function api<T>(path: string, opts: { method?: string; body?: any; 
   });
   if (!res.ok) {
     const text = await res.text().catch(() => '');
-    throw new Error(text || `Request failed (${res.status})`);
+    let message = `Request failed (${res.status})`;
+    try {
+      const parsed = JSON.parse(text);
+      message = parsed.error || parsed.message || message;
+    } catch {
+      if (text) message = text;
+    }
+    throw new Error(message);
   }
   return res.json();
 }

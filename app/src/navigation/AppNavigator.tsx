@@ -1,11 +1,13 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createStackNavigator } from '@react-navigation/stack';
 import { Ionicons } from '@expo/vector-icons';
 
 import { theme } from '../lib/theme';
 import { ministryById } from '../lib/brand';
+import { useAuthStore } from '../store';
+import AuthScreen from '../screens/AuthScreen';
 import DashboardScreen from '../screens/DashboardScreen';
 import MediaScreen from '../screens/MediaScreen';
 import PrayerScreen from '../screens/PrayerScreen';
@@ -26,6 +28,9 @@ import NotificationsScreen from '../screens/NotificationsScreen';
 import { roomById } from '../lib/chat';
 import ProfileScreen from '../screens/ProfileScreen';
 import AdminScreen from '../screens/AdminScreen';
+import SearchScreen from '../screens/SearchScreen';
+import BookstoreScreen from '../screens/BookstoreScreen';
+import BibleSchoolScreen from '../screens/BibleSchoolScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
@@ -124,6 +129,7 @@ function HomeStack() {
       }}
     >
       <Stack.Screen name="Dashboard" component={DashboardScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="Search" component={SearchScreen} options={{ headerShown: false }} />
       <Stack.Screen name="NoticeBoard" component={NoticeBoardScreen} options={{ title: 'Notice board' }} />
       <Stack.Screen name="Devotionals" component={DevotionalsScreen} options={{ title: 'Devotionals' }} />
       <Stack.Screen name="Events" component={EventsScreen} options={{ title: 'Events' }} />
@@ -149,19 +155,33 @@ function HomeStack() {
 }
 
 export default function AppNavigator() {
-  return (
-    <Stack.Navigator>
-      <Stack.Screen name="Main" component={MainTabs} options={{ headerShown: false }} />
-      <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
-    </Stack.Navigator>
-  );
-}
+  const token = useAuthStore((s) => s.token);
+  const hydrated = useAuthStore((s) => s.hydrated);
 
-function LoginScreen() {
+  /* The persisted session is read from storage on first paint; hold the blank
+     ground rather than flashing the sign-in screen at a signed-in member. */
+  if (!hydrated) return <View style={{ flex: 1, backgroundColor: palette.canvas }} />;
+
   return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: palette.canvas }}>
-      <Text style={{ fontSize: 18, color: palette.ink, marginBottom: 16 }}>Login deferred</Text>
-      <Text style={{ fontSize: 14, color: palette.muted }}>Backend JWT fix needed</Text>
-    </View>
+    <Stack.Navigator
+      screenOptions={{
+        headerShown: false,
+        headerShadowVisible: false,
+        headerStyle: { backgroundColor: palette.canvas },
+        headerTintColor: palette.ink,
+        headerTitleStyle: { fontFamily: fonts.heading, fontSize: 19, color: palette.ink },
+        cardStyle: { backgroundColor: palette.canvas },
+      }}
+    >
+      {token ? (
+        <>
+          <Stack.Screen name="Main" component={MainTabs} />
+          <Stack.Screen name="Bookstore" component={BookstoreScreen} options={{ headerShown: true, title: 'Bookstore' }} />
+          <Stack.Screen name="BibleSchool" component={BibleSchoolScreen} options={{ headerShown: true, title: 'Bible School' }} />
+        </>
+      ) : (
+        <Stack.Screen name="Auth" component={AuthScreen} />
+      )}
+    </Stack.Navigator>
   );
 }

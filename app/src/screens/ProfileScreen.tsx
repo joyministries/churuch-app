@@ -143,6 +143,20 @@ export default function ProfileScreen({ navigation }: any) {
               onPress={() => navigation.navigate('Journal', { filter: 'notes' })}
             />
             <Row
+              icon="bag-handle-outline"
+              label="Bookstore"
+              value="Books & workbooks"
+              tint={palette.orange}
+              onPress={() => navigation.navigate('Bookstore')}
+            />
+            <Row
+              icon="school-outline"
+              label="Bible School"
+              value="Courses & registration"
+              tint={palette.teal}
+              onPress={() => navigation.navigate('BibleSchool')}
+            />
+            <Row
               icon="notifications-outline"
               label="Notifications"
               tint={palette.amber}

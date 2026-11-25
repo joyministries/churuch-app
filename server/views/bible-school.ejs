@@ -1,0 +1,104 @@
+<%- include('partials/top', { title, me, flash }) %>
+<%
+  const money = (cents) => (cents ? 'R ' + (Number(cents) / 100).toFixed(2) : 'Free');
+  const STATUS = ['pending', 'accepted', 'enrolled', 'declined'];
+%>
+<h1>Bible School</h1>
+<p class="sub">The courses in the app&rsquo;s Library, and the people asking to join them.</p>
+
+<div class="grid">
+  <div class="stat"><div class="n"><%= courses.length %></div><div class="muted">Courses open</div></div>
+  <div class="stat"><div class="n"><%= totals?.applications ?? 0 %></div><div class="muted">Applications</div></div>
+  <div class="stat"><div class="n"><%= totals?.pending ?? 0 %></div><div class="muted">Waiting on a decision</div></div>
+  <div class="stat"><div class="n"><%= totals?.accepted ?? 0 %></div><div class="muted">Accepted &amp; enrolled</div></div>
+</div>
+
+<h2>Applications</h2>
+<table>
+  <tr>
+    <th style="width:52px">#</th>
+    <th style="width:22%">Course</th>
+    <th>Applicant</th>
+    <th style="width:26%">Why</th>
+    <th style="width:150px">Status</th>
+    <th style="width:104px">Sent</th>
+  </tr>
+  <% registrations.forEach((r) => { %>
+    <tr>
+      <td class="muted"><%= r.id %></td>
+      <td>
+        <b><%= r.code ? r.code + ' · ' : '' %><%= r.course_title %></b>
+        <div class="muted" style="font-size:11px"><%= r.level %></div>
+      </td>
+      <td>
+        <%= r.full_name %>
+        <div class="muted" style="font-size:11px">
+          <%= r.email || '—' %><%= r.phone ? ' · ' + r.phone : '' %>
+        </div>
+        <% if (r.ministry) { %><div class="muted" style="font-size:11px">Serves in <%= r.ministry %></div><% } %>
+      </td>
+      <td class="muted" style="font-size:11.5px"><%= r.motivation || '—' %></td>
+      <td>
+        <form id="r<%= r.id %>" method="post" action="/admin/bible-school/registrations/<%= r.id %>"></form>
+        <select form="r<%= r.id %>" name="status" style="width:auto;font-size:11.5px">
+          <% STATUS.forEach((s) => { %>
+            <option value="<%= s %>" <%= r.status === s ? 'selected' : '' %>><%= s %></option>
+          <% }) %>
+        </select>
+        <button form="r<%= r.id %>" style="padding:3px 8px;font-size:11px">Set</button>
+      </td>
+      <td class="muted" style="font-size:11px"><%= String(r.created_at).slice(0, 16) %></td>
+    </tr>
+  <% }) %>
+  <% if (!registrations.length) { %>
+    <tr><td colspan="6" class="muted">No applications yet. They arrive here from the Library screen in the app.</td></tr>
+  <% } %>
+</table>
+
+<h2>Courses</h2>
+<p class="muted" style="margin:-2px 0 8px">
+  Hidden courses disappear from the app but keep their applications.
+</p>
+<table>
+  <tr>
+    <th style="width:70px">Code</th>
+    <th style="width:32%">Course</th>
+    <th style="width:110px">Level</th>
+    <th style="width:100px">Duration</th>
+    <th style="width:110px">Fee (R)</th>
+    <th style="width:90px">Live</th>
+    <th style="width:80px"></th>
+  </tr>
+  <% courses.forEach((c) => { %>
+    <tr>
+      <td><code style="font-size:11px"><%= c.code || '—' %></code></td>
+      <td>
+        <b><%= c.title %></b>
+        <div class="muted" style="font-size:11px"><%= c.summary || '' %></div>
+      </td>
+      <td class="muted"><%= c.level %></td>
+      <td class="muted"><%= c.duration || '—' %></td>
+      <td>
+        <form id="c<%= c.id %>" method="post" action="/admin/bible-school/courses/<%= c.id %>"></form>
+        <input form="c<%= c.id %>" name="fee" type="number" min="0" step="0.01"
+               value="<%= (c.fee_cents / 100).toFixed(2) %>" style="width:92px">
+      </td>
+      <td>
+        <label style="margin:0;display:flex;align-items:center;gap:6px;color:inherit;font-size:12px">
+          <input form="c<%= c.id %>" type="checkbox" name="is_active" value="1"
+                 <%= c.is_active ? 'checked' : '' %> style="width:auto;margin:0">
+          <%= c.is_active ? 'Live' : 'Hidden' %>
+        </label>
+      </td>
+      <td><button form="c<%= c.id %>" style="padding:4px 9px;font-size:11.5px">Save</button></td>
+    </tr>
+  <% }) %>
+  <% if (!courses.length) { %>
+    <tr><td colspan="7" class="muted">No courses yet. Run <code>node scripts/seed-store.mjs</code> to load the curriculum.</td></tr>
+  <% } %>
+</table>
+
+<p class="muted" style="margin-top:14px;font-size:11.5px">
+  Registration is a request. The registrar moves it to accepted once the interview and fee are settled.
+</p>
+<%- include('partials/bottom') %>

@@ -39,7 +39,7 @@ function timeAgo(ts: number) {
   return `${Math.round(hours / 24)} d ago`;
 }
 
-export default function MediaScreen({ route }: any) {
+export default function MediaScreen({ route, navigation }: any) {
   const [active, setActive] = useState<Sermon>(featuredSermon);
   const [draft, setDraft] = useState('');
   const [status, setStatus] = useState('');
@@ -257,6 +257,25 @@ export default function MediaScreen({ route }: any) {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.libRow}
           >
+            <Pressable
+              onPress={() => navigation.navigate('BibleSchool')}
+              accessibilityRole="button"
+              accessibilityLabel="Open Bible School"
+              style={({ pressed }) => [styles.libCard, pressed && styles.pressed]}
+            >
+              <View style={styles.libIcon}>
+                <Ionicons name="school-outline" size={18} color={palette.navy} />
+              </View>
+              <Text style={styles.libKind}>BIBLE SCHOOL</Text>
+              <Text style={styles.libTitle} numberOfLines={2}>
+                Courses & registration
+              </Text>
+              <View style={styles.libFoot}>
+                <Text style={styles.libFormat}>ENROL</Text>
+                <Ionicons name="arrow-forward" size={15} color={palette.navy} />
+              </View>
+            </Pressable>
+
             {resources.map((r) => (
               <Pressable
                 key={r.id}

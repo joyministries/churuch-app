@@ -515,4 +515,95 @@ router.post('/settings', requireLogin, requireChurchAdminWeb, async (req, res, n
   }
 });
 
+/* ---------------- bookstore ---------------- */
+
+router.get('/bookstore', requireLogin, requireStaffWeb, async (req, res, next) => {
+  try {
+    const books = await q('SELECT * FROM books ORDER BY sort_order, title');
+    const orders = await q(
+      `SELECT o.*, b.title, b.author, b.format
+         FROM book_orders o
+         JOIN books b ON b.id = o.book_id
+        ORDER BY o.id DESC
+        LIMIT 100`
+    );
+    const totals = await one(
+      `SELECT COUNT(*) AS orders,
+              COALESCE(SUM(CASE WHEN status <> 'cancelled' THEN total_cents ELSE 0 END), 0) AS value,
+              SUM(status = 'requested') AS open_orders
+         FROM book_orders`
+    );
+    res.render('bookstore', { title: 'Bookstore', books, orders, totals });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/bookstore/books/:id', requireLogin, requireStaffWeb, async (req, res) => {
+  const id = Number(req.params.id);
+  const price = Math.max(0, Math.round(Number(req.body?.price || 0) * 100));
+  const stock = Math.max(0, Number(req.body?.stock || 0));
+  const active = req.body?.is_active ? 1 : 0;
+  await q('UPDATE books SET price_cents = ?, stock = ?, is_active = ? WHERE id = ?', [price, stock, active, id]);
+  setFlash(req, 'ok', 'Shelf updated.');
+  return res.redirect('/admin/bookstore');
+});
+
+router.post('/bookstore/orders/:id', requireLogin, requireStaffWeb, async (req, res) => {
+  const id = Number(req.params.id);
+  const status = String(req.body?.status || '');
+  if (!['requested', 'paid', 'collected', 'cancelled'].includes(status)) {
+    setFlash(req, 'error', 'Unknown order status.');
+    return res.redirect('/admin/bookstore');
+  }
+  await q('UPDATE book_orders SET status = ? WHERE id = ?', [status, id]);
+  setFlash(req, 'ok', 'Order updated.');
+  return res.redirect('/admin/bookstore');
+});
+
+/* ---------------- bible school ---------------- */
+
+router.get('/bible-school', requireLogin, requireStaffWeb, async (req, res, next) => {
+  try {
+    const courses = await q('SELECT * FROM bible_courses ORDER BY sort_order, title');
+    const registrations = await q(
+      `SELECT r.*, c.code, c.title AS course_title, c.level
+         FROM bible_registrations r
+         JOIN bible_courses c ON c.id = r.course_id
+        ORDER BY r.id DESC
+        LIMIT 100`
+    );
+    const totals = await one(
+      `SELECT COUNT(*) AS applications, SUM(status = 'pending') AS pending,
+              SUM(status IN ('accepted','enrolled')) AS accepted
+         FROM bible_registrations`
+    );
+    res.render('bible-school', { title: 'Bible School', courses, registrations, totals });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/bible-school/courses/:id', requireLogin, requireStaffWeb, async (req, res) => {
+  const id = Number(req.params.id);
+  const fee = Math.max(0, Math.round(Number(req.body?.fee || 0) * 100));
+  const active = req.body?.is_active ? 1 : 0;
+  await q('UPDATE bible_courses SET fee_cents = ?, is_active = ? WHERE id = ?', [fee, active, id]);
+  setFlash(req, 'ok', 'Course updated.');
+  return res.redirect('/admin/bible-school');
+});
+
+router.post('/bible-school/registrations/:id', requireLogin, requireStaffWeb, async (req, res) => {
+  const id = Number(req.params.id);
+  const status = String(req.body?.status || '');
+  if (!['pending', 'accepted', 'enrolled', 'declined'].includes(status)) {
+    setFlash(req, 'error', 'Unknown application status.');
+    return res.redirect('/admin/bible-school');
+  }
+  await q('UPDATE bible_registrations SET status = ? WHERE id = ?', [status, id]);
+  setFlash(req, 'ok', 'Application updated.');
+  return res.redirect('/admin/bible-school');
+});
+
 export default router;
+

@@ -19,6 +19,8 @@ import prayerRoutes from './routes/prayer.js';
 import growthRoutes from './routes/growth.js';
 import notificationRoutes from './routes/notifications.js';
 import adminRoutes from './routes/admin.js';
+import storeRoutes from './routes/store.js';
+import schoolRoutes from './routes/school.js';
 import payfastRoutes from './routes/payfast.js';
 import adminWebRoutes from './routes/adminWeb.js';
 
@@ -67,6 +69,8 @@ app.use('/api/prayer', prayerRoutes);
 app.use('/api/growth', growthRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/store', storeRoutes);
+app.use('/api/school', schoolRoutes);
 
 /* ---------------- PayFast + admin web ---------------- */
 /* Admin and checkout pages are rendered per request; never let a browser keep

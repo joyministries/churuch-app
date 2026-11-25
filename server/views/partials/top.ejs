@@ -205,10 +205,13 @@ button:hover,.btn:hover{background:#26506C;border-color:#26506C}
     <a href="/admin/prayer" class="<%= here === '/prayer' ? 'active' : '' %>"><span class="n">09</span>Prayer</a>
     <a href="/admin/chat" class="<%= here === '/chat' ? 'active' : '' %>"><span class="n">10</span>Chat rooms</a>
     <a href="/admin/notifications" class="<%= here === '/notifications' ? 'active' : '' %>"><span class="n">11</span>Notifications</a>
+    <div class="group">Study</div>
+    <a href="/admin/bookstore" class="<%= here === '/bookstore' ? 'active' : '' %>"><span class="n">12</span>Bookstore</a>
+    <a href="/admin/bible-school" class="<%= here === '/bible-school' ? 'active' : '' %>"><span class="n">13</span>Bible School</a>
     <div class="group">Stewardship</div>
-    <a href="/admin/giving" class="<%= here === '/giving' ? 'active' : '' %>"><span class="n">12</span>Giving</a>
-    <a href="/admin/audit" class="<%= here === '/audit' ? 'active' : '' %>"><span class="n">13</span>Audit log</a>
-    <a href="/admin/settings" class="<%= here === '/settings' ? 'active' : '' %>"><span class="n">14</span>Settings</a>
+    <a href="/admin/giving" class="<%= here === '/giving' ? 'active' : '' %>"><span class="n">14</span>Giving</a>
+    <a href="/admin/audit" class="<%= here === '/audit' ? 'active' : '' %>"><span class="n">15</span>Audit log</a>
+    <a href="/admin/settings" class="<%= here === '/settings' ? 'active' : '' %>"><span class="n">16</span>Settings</a>
   </nav>
   <div class="main">
     <% if (typeof flash !== 'undefined' && flash) { %><div class="flash <%= flash.type %>"><%= flash.message %></div><% } %>

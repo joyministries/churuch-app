@@ -422,3 +422,80 @@ CREATE TABLE IF NOT EXISTS audit_log (
   CONSTRAINT fk_audit_actor FOREIGN KEY (actor_id) REFERENCES users(id) ON DELETE SET NULL,
   CONSTRAINT fk_audit_ministry FOREIGN KEY (ministry_id) REFERENCES ministries(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- Bookstore — the church's own titles, ordered in the app and collected
+-- at the resource desk. Money is stored in cents so nothing rounds badly.
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS books (
+  id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  title       VARCHAR(160) NOT NULL,
+  author      VARCHAR(120) NOT NULL,
+  blurb       VARCHAR(400) DEFAULT NULL,
+  format      ENUM('paperback','hardcover','ebook') NOT NULL DEFAULT 'paperback',
+  price_cents INT UNSIGNED NOT NULL DEFAULT 0,
+  stock       INT NOT NULL DEFAULT 0,
+  cover_url   VARCHAR(255) DEFAULT NULL,
+  is_active   TINYINT(1) NOT NULL DEFAULT 1,
+  sort_order  INT NOT NULL DEFAULT 0,
+  created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_books_order (sort_order, title)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS book_orders (
+  id             INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  book_id        INT UNSIGNED NOT NULL,
+  user_id        INT UNSIGNED DEFAULT NULL,
+  quantity       INT UNSIGNED NOT NULL DEFAULT 1,
+  total_cents    INT UNSIGNED NOT NULL DEFAULT 0,
+  customer_name  VARCHAR(120) NOT NULL,
+  customer_email VARCHAR(160) DEFAULT NULL,
+  customer_phone VARCHAR(40) DEFAULT NULL,
+  note           VARCHAR(255) DEFAULT NULL,
+  status         ENUM('requested','paid','collected','cancelled') NOT NULL DEFAULT 'requested',
+  created_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_orders_created (created_at),
+  KEY idx_orders_status (status),
+  CONSTRAINT fk_order_book FOREIGN KEY (book_id) REFERENCES books(id),
+  CONSTRAINT fk_order_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- Bible School — the courses the church already runs, and the people who
+-- ask to join them.
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS bible_courses (
+  id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  code       VARCHAR(20) DEFAULT NULL,
+  title      VARCHAR(160) NOT NULL,
+  level      ENUM('foundation','certificate','diploma') NOT NULL DEFAULT 'foundation',
+  summary    VARCHAR(400) DEFAULT NULL,
+  duration   VARCHAR(60) DEFAULT NULL,
+  fee_cents  INT UNSIGNED NOT NULL DEFAULT 0,
+  starts_on  DATE DEFAULT NULL,
+  is_active  TINYINT(1) NOT NULL DEFAULT 1,
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_courses_order (sort_order, title)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS bible_registrations (
+  id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  course_id   INT UNSIGNED NOT NULL,
+  user_id     INT UNSIGNED DEFAULT NULL,
+  full_name   VARCHAR(120) NOT NULL,
+  email       VARCHAR(160) DEFAULT NULL,
+  phone       VARCHAR(40) DEFAULT NULL,
+  ministry    VARCHAR(120) DEFAULT NULL,
+  motivation  VARCHAR(500) DEFAULT NULL,
+  status      ENUM('pending','accepted','enrolled','declined') NOT NULL DEFAULT 'pending',
+  created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_reg_course (course_id),
+  KEY idx_reg_created (created_at),
+  CONSTRAINT fk_reg_course FOREIGN KEY (course_id) REFERENCES bible_courses(id),
+  CONSTRAINT fk_reg_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
