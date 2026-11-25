@@ -2,7 +2,13 @@ import Constants from 'expo-constants';
 import { useAuthStore } from '../store';
 
 const ENV = Constants.expoConfig?.extra ?? {};
-export const API_BASE = process.env.EXPO_PUBLIC_API_BASE || ENV.API_BASE || 'http://localhost:38799';
+const RAW_BASE = process.env.EXPO_PUBLIC_API_BASE ?? ENV.API_BASE;
+/**
+ * An empty base means "same origin": the web build is served by the API itself,
+ * so the app and the API share one tunnel and login can never point at a dead
+ * host. Native builds fall back to the local dev port.
+ */
+export const API_BASE = RAW_BASE === undefined ? 'http://localhost:38799' : RAW_BASE;
 
 /**
  * The session token lives in the auth store (persisted), so requests just read

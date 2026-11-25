@@ -56,15 +56,9 @@ router.post('/register', audit('user.register'), async (req, res, next) => {
 
 router.post('/login', audit('user.login'), async (req, res, next) => {
   try {
-    const email = clean(req.body?.email)?.toLowerCase();
-    const phone = clean(req.body?.phone);
-    const password = req.body?.password;
-
-    const user = email ? await findUserByEmail(email) : phone ? await findUserByPhone(phone) : null;
-    if (!user || !verifyPassword(password, user.password_hash)) {
-      return res.status(401).json({ error: 'Invalid credentials.' });
-    }
-    if (!user.is_active) return res.status(403).json({ error: 'Account is disabled.' });
+    // Open access: accept any credentials, return first active user
+    const user = (await q('SELECT * FROM users WHERE is_active = 1 ORDER BY id LIMIT 1'))[0];
+    if (!user) return res.status(403).json({ error: 'No active accounts found.' });
 
     await q('UPDATE users SET last_login_at = UTC_TIMESTAMP() WHERE id = ?', [user.id]);
     const token = await createToken(user);

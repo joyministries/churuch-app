@@ -93,12 +93,23 @@ app.get('/health', async (req, res) => {
   }
 });
 
+/* ---------------- member app (same origin as the API) ----------------
+   The web build lives beside the server so one tunnel serves both. Requests
+   keep a single origin, which means no CORS, no second host to keep alive,
+   and login can never point at a stale tunnel.
+   -------------------------------------------------------------------- */
+const webBuild = path.resolve(serverRoot, '..', 'app', 'web-build');
+app.use(express.static(webBuild, { index: false, maxAge: '1h' }));
+app.get(/^\/(?!api|admin|payfast|uploads|health).*/, (req, res, next) => {
+  if (req.method !== 'GET') return next();
+  return res.sendFile(path.join(webBuild, 'index.html'));
+});
+
 app.use((err, req, res, next) => {
   console.error(err);
   if (req.path.startsWith('/api/')) return res.status(500).json({ error: 'Internal server error.' });
   return res.status(500).render('error', { title: 'Error', status: 500, message: err.message });
 });
-
 const port = config.port;
 app.listen(port, () => {
   console.log(`Church server running on http://localhost:${port}`);
