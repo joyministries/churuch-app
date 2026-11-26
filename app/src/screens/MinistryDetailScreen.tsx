@@ -1,9 +1,10 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, Linking } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, Linking, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen } from '../components';
 import { theme } from '../lib/theme';
 import { brand, ministries, ministryById, ministryMailto } from '../lib/brand';
+import { ministryPhoto } from '../lib/photos';
 import { roomById, lastMessage, formatWhen } from '../lib/chat';
 import { useChatStore } from '../store';
 
@@ -30,9 +31,12 @@ export default function MinistryDetailScreen({ route, navigation }: any) {
     <Screen scroll={false} style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {/* Group hero — paper, one coloured rule, serif name. */}
-        <View style={styles.hero}>
+        <View style={styles.photoWrap}>
+          <Image source={ministryPhoto(ministry.id)} style={styles.photo} resizeMode="cover" />
           <View style={[styles.heroRule, { backgroundColor: ministry.color }]} />
-          <Text style={styles.eyebrow}>{ministry.eyebrow.toUpperCase()}</Text>
+        </View>
+
+        <View style={styles.hero}>
           <Text style={styles.name}>{ministry.name}</Text>
           <Text style={styles.blurb}>{ministry.blurb}</Text>
         </View>
@@ -127,7 +131,6 @@ export default function MinistryDetailScreen({ route, navigation }: any) {
               <View style={[styles.dot, { backgroundColor: o.color }]} />
               <View style={styles.otherText}>
                 <Text style={styles.otherName}>{o.name}</Text>
-                <Text style={styles.otherMeta}>{o.eyebrow}</Text>
               </View>
               <Ionicons name="chevron-forward" size={16} color={palette.muted} />
             </Pressable>
@@ -151,14 +154,9 @@ const styles = StyleSheet.create({
     borderColor: palette.line,
     backgroundColor: palette.paper,
   },
+  photoWrap: { marginHorizontal: -spacing.lg, marginTop: -spacing.lg },
+  photo: { width: '100%', height: 190 },
   heroRule: { width: 26, height: 2, borderRadius: 1, marginBottom: spacing.lg },
-  eyebrow: {
-    fontSize: 9.5,
-    fontFamily: fonts.semi,
-    color: palette.muted,
-    letterSpacing: 1.3,
-    includeFontPadding: false,
-  },
   name: {
     fontSize: 38,
     fontFamily: fonts.heading,
@@ -276,7 +274,6 @@ const styles = StyleSheet.create({
   dot: { width: 8, height: 8, borderRadius: 4 },
   otherText: { flex: 1 },
   otherName: { fontSize: typeScale.base, fontFamily: fonts.semi, color: palette.ink },
-  otherMeta: { fontSize: typeScale.xs, fontFamily: fonts.regular, color: palette.muted, marginTop: 1 },
 
   copyright: {
     fontSize: typeScale.xs,

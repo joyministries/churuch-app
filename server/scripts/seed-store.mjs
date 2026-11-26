@@ -115,6 +115,59 @@ const COURSES = [
   },
 ];
 
+
+const MATERIALS = [
+  {
+    title: 'How to Read the Bible',
+    kind: 'guide',
+    pages: 12,
+    summary: 'The short guide we hand to every new student: context, genre, and how to read a chapter without a commentary.',
+    course: null,
+  },
+  {
+    title: 'CC101 Study Notes',
+    kind: 'notes',
+    pages: 24,
+    summary: 'The full Christian Foundations workbook: six topics, scripture references, and questions for the week.',
+    course: 'CC101',
+  },
+  {
+    title: 'Spiritual Battlefields Workbook',
+    kind: 'book',
+    pages: 38,
+    summary: 'Discernment, prayer and the armour, with the case studies used in class.',
+    course: 'CC110',
+  },
+  {
+    title: 'Worship Team Handbook',
+    kind: 'guide',
+    pages: 18,
+    summary: 'Set-building, rehearsals, soundcheck, and how we shepherd a room from the platform.',
+    course: 'DC205',
+  },
+  {
+    title: 'Counselling Case Notes',
+    kind: 'notes',
+    pages: 30,
+    summary: 'Supervised case work for BH506 — grief, marriage, money, and calling.',
+    course: 'BH506',
+  },
+  {
+    title: 'The Local Church Reader',
+    kind: 'book',
+    pages: 44,
+    summary: 'Ecclesiology for people who lead: governance, culture, planting and sending.',
+    course: 'BG305',
+  },
+  {
+    title: 'Praying the Psalms — 30 Days',
+    kind: 'guide',
+    pages: 32,
+    summary: 'One psalm a day for a month, with space to write your own prayer.',
+    course: null,
+  },
+];
+
 let addedBooks = 0;
 let addedCourses = 0;
 
@@ -150,8 +203,28 @@ for (const [i, c] of COURSES.entries()) {
   }
 }
 
+
+let addedMaterials = 0;
+for (const [i, m] of MATERIALS.entries()) {
+  const course = m.course ? await one('SELECT id FROM bible_courses WHERE code = ?', [m.course]) : null;
+  const existing = await one('SELECT id FROM bible_materials WHERE title = ?', [m.title]);
+  if (existing) {
+    await q(
+      'UPDATE bible_materials SET course_id = ?, kind = ?, pages = ?, summary = ?, sort_order = ?, is_active = 1 WHERE id = ?',
+      [course?.id ?? null, m.kind, m.pages, m.summary, i, existing.id]
+    );
+  } else {
+    await q(
+      'INSERT INTO bible_materials (course_id, title, kind, pages, summary, sort_order) VALUES (?, ?, ?, ?, ?, ?)',
+      [course?.id ?? null, m.title, m.kind, m.pages, m.summary, i]
+    );
+    addedMaterials += 1;
+  }
+}
+
 const [{ books }] = await q('SELECT COUNT(*) AS books FROM books');
 const [{ courses }] = await q('SELECT COUNT(*) AS courses FROM bible_courses');
-console.log(`${addedBooks} books added, ${addedCourses} courses added.`);
-console.log(`Shelf: ${books} titles · ${courses} courses.`);
+const [{ materials }] = await q('SELECT COUNT(*) AS materials FROM bible_materials');
+console.log(`${addedBooks} books added, ${addedCourses} courses added, ${addedMaterials} materials added.`);
+console.log(`Shelf: ${books} titles · ${courses} courses · ${materials} reading materials.`);
 process.exit(0);

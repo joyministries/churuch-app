@@ -1,11 +1,12 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, Linking } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, Linking, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen } from '../components';
 import { BrandLockup } from '../components/BrandMark';
 import { SocialRow } from '../components/SocialRow';
 import { theme } from '../lib/theme';
 import { brand, ministries, ministriesIntro, ministryMailto } from '../lib/brand';
+import { ministryPhoto } from '../lib/photos';
 
 const { palette, spacing, radius, typeScale, fonts, shadow } = theme;
 
@@ -28,12 +29,15 @@ export default function MinistriesScreen({ navigation }: any) {
             accessibilityLabel={`Open ${m.name}`}
             style={({ pressed }) => [styles.card, pressed && styles.pressed]}
           >
-            {/* The ministry colour is a marker, not a wash — one rule, then ink. */}
-            <View style={[styles.cardRule, { backgroundColor: m.color }]} />
+            {/* The photograph belongs to the group; the colour is a marker, not a wash. */}
+            <View style={styles.photoWrap}>
+              <Image source={ministryPhoto(m.id)} style={styles.photo} resizeMode="cover" />
+              <View style={[styles.photoRule, { backgroundColor: m.color }]} />
+            </View>
 
             <View style={styles.cardHead}>
               <Text style={styles.cardIndex}>{String(i + 1).padStart(2, '0')}</Text>
-              <Text style={styles.cardEyebrow}>{m.eyebrow.toUpperCase()}</Text>
+              <View style={styles.headRule} />
             </View>
 
             <Text style={styles.cardName}>{m.name}</Text>
@@ -130,6 +134,9 @@ const styles = StyleSheet.create({
     ...shadow.sm,
   },
   pressed: { opacity: 0.7 },
+  photoWrap: { marginHorizontal: -spacing.lg, marginTop: -spacing.lg, marginBottom: spacing.md },
+  photo: { width: '100%', height: 132 },
+  photoRule: { height: 3 },
   cardRule: { width: 26, height: 2, borderRadius: 1, marginBottom: spacing.md },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   cardIndex: {
@@ -139,13 +146,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
     includeFontPadding: false,
   },
-  cardEyebrow: {
-    fontSize: 9.5,
-    fontFamily: fonts.semi,
-    color: palette.muted,
-    letterSpacing: 1.3,
-    includeFontPadding: false,
-  },
+  headRule: { flex: 1, height: 1, backgroundColor: palette.goldLine, marginLeft: spacing.sm },
   cardName: {
     fontSize: 24,
     fontFamily: fonts.heading,

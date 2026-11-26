@@ -250,8 +250,11 @@ export default function MediaScreen({ route, navigation }: any) {
         </View>
 
         {/* Downloads */}
-        <Section title="Library" action={<Text style={styles.sectionNote}>Books & guides</Text>}>
-          <Text style={styles.sectionIntro}>{libraryIntro}</Text>
+        <Section title="Bible School" action={<Text style={styles.sectionNote}>Reading & enrolment</Text>}>
+          <Text style={styles.sectionIntro}>
+            The church&rsquo;s reading shelf and its own curriculum. Work through the notes here, then enrol in a
+            course when you are ready — your progress is kept against your name.
+          </Text>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}

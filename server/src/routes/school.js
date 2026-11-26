@@ -91,4 +91,90 @@ router.get('/registrations', authenticate, async (req, res, next) => {
   }
 });
 
+
+/** Reading materials, with the member's own ticks when they are signed in. */
+router.get('/materials', optionalAuth, async (req, res, next) => {
+  try {
+    const rows = await q(
+      `SELECT m.id, m.title, m.kind, m.summary, m.pages, m.url, m.course_id,
+              c.code AS course_code, c.title AS course_title
+         FROM bible_materials m
+         LEFT JOIN bible_courses c ON c.id = m.course_id
+        WHERE m.is_active = 1
+        ORDER BY m.sort_order, m.id`
+    );
+
+    let read = new Set();
+    if (req.user?.id) {
+      const done = await q('SELECT material_id FROM bible_progress WHERE user_id = ?', [req.user.id]);
+      read = new Set(done.map((r) => r.material_id));
+    }
+
+    return res.json({
+      materials: rows.map((r) => ({ ...r, completed: read.has(r.id) })),
+      completed: rows.filter((r) => read.has(r.id)).length,
+      total: rows.length,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+/** Tick or untick a reading. Progress is per member, not per device. */
+router.post('/materials/:id/toggle', authenticate, async (req, res, next) => {
+  try {
+    const materialId = Number(req.params.id);
+    if (!materialId) return res.status(400).json({ error: 'Unknown reading.' });
+
+    const material = await one('SELECT id FROM bible_materials WHERE id = ? AND is_active = 1', [materialId]);
+    if (!material) return res.status(404).json({ error: 'That reading is no longer available.' });
+
+    const existing = await one(
+      'SELECT id FROM bible_progress WHERE user_id = ? AND material_id = ?',
+      [req.user.id, materialId]
+    );
+    if (existing) {
+      await q('DELETE FROM bible_progress WHERE id = ?', [existing.id]);
+    } else {
+      await q('INSERT INTO bible_progress (user_id, material_id) VALUES (?, ?)', [req.user.id, materialId]);
+    }
+
+    const [{ done }] = await q(
+      'SELECT COUNT(*) AS done FROM bible_progress WHERE user_id = ?',
+      [req.user.id]
+    );
+    return res.json({ completed: !existing, read: done });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+/**
+ * The member's own school record: which course they are on and how much of the
+ * reading they have finished. Drives the progress panel in the app.
+ */
+router.get('/me', authenticate, async (req, res, next) => {
+  try {
+    const registrations = await q(
+      `SELECT r.id, r.status, r.created_at, c.id AS course_id, c.code, c.title, c.level, c.duration
+         FROM bible_registrations r
+         JOIN bible_courses c ON c.id = r.course_id
+        WHERE r.user_id = ?
+        ORDER BY r.created_at DESC`,
+      [req.user.id]
+    );
+
+    const [{ total }] = await q('SELECT COUNT(*) AS total FROM bible_materials WHERE is_active = 1');
+    const [{ done }] = await q('SELECT COUNT(*) AS done FROM bible_progress WHERE user_id = ?', [req.user.id]);
+
+    return res.json({
+      registrations,
+      enrolled: registrations.some((r) => r.status === 'enrolled' || r.status === 'accepted'),
+      progress: { completed: done, total, percent: total ? Math.round((done / total) * 100) : 0 },
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
 export default router;

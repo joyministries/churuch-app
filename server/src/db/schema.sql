@@ -482,6 +482,34 @@ CREATE TABLE IF NOT EXISTS bible_courses (
   KEY idx_courses_order (sort_order, title)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS bible_materials (
+  id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  course_id   INT UNSIGNED DEFAULT NULL,
+  title       VARCHAR(160) NOT NULL,
+  kind        ENUM('notes','book','audio','video','guide') NOT NULL DEFAULT 'notes',
+  summary     VARCHAR(400) DEFAULT NULL,
+  pages       INT UNSIGNED DEFAULT NULL,
+  url         VARCHAR(400) DEFAULT NULL,
+  sort_order  INT NOT NULL DEFAULT 0,
+  is_active   TINYINT(1) NOT NULL DEFAULT 1,
+  created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_materials_order (sort_order, title),
+  CONSTRAINT fk_material_course FOREIGN KEY (course_id) REFERENCES bible_courses(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS bible_progress (
+  id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id      INT UNSIGNED NOT NULL,
+  material_id  INT UNSIGNED NOT NULL,
+  completed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_progress (user_id, material_id),
+  KEY idx_progress_user (user_id),
+  CONSTRAINT fk_progress_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_progress_material FOREIGN KEY (material_id) REFERENCES bible_materials(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS bible_registrations (
   id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
   course_id   INT UNSIGNED NOT NULL,

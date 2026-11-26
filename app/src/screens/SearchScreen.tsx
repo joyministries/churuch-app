@@ -68,13 +68,13 @@ export default function SearchScreen({ navigation }: any) {
       );
 
     ministries
-      .filter((m) => match(m.name, m.eyebrow, m.blurb))
+      .filter((m) => match(m.name, m.blurb))
       .slice(0, 4)
       .forEach((m) =>
         out.push({
           key: `m-${m.id}`,
           label: m.name,
-          meta: `${m.eyebrow} · Ministry`,
+          meta: 'Ministry',
           kind: 'Ministry',
           go: () => navigation.navigate('Ministries', { screen: 'MinistryDetail', params: { id: m.id } }),
         })

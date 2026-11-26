@@ -14,7 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Screen } from '../components';
 import { theme } from '../lib/theme';
 import { brand, ministries } from '../lib/brand';
-import { photos, photoFor } from '../lib/photos';
+import { photos, photoFor, ministryPhoto } from '../lib/photos';
 import { sermons } from '../lib/media';
 import { api } from '../services/api';
 import { useAuthStore, useChatStore, useJournalStore, useNotificationsStore, useQuickActionsStore } from '../store';
@@ -68,6 +68,7 @@ export default function DashboardScreen({ navigation }: any) {
   const user = useAuthStore((s) => s.user);
   const [events, setEvents] = useState<any[]>([]);
   const [notices, setNotices] = useState<any[]>([]);
+  const [books, setBooks] = useState<any[]>([]);
   const [refreshing, setRefreshing] = useState(false);
 
   const saved = useJournalStore((s) => s.saved);
@@ -99,9 +100,14 @@ export default function DashboardScreen({ navigation }: any) {
 
   const load = async () => {
     try {
-      const [ev, ct] = await Promise.all([api<any[]>('/events'), api<any[]>('/content?type=notice')]);
+      const [ev, ct, shelf] = await Promise.all([
+        api<any[]>('/events'),
+        api<any[]>('/content?type=notice'),
+        api<any[]>('/store/books').catch(() => []),
+      ]);
       setEvents(ev);
       setNotices(ct);
+      setBooks(shelf);
     } catch {}
   };
 
@@ -127,49 +133,58 @@ export default function DashboardScreen({ navigation }: any) {
   const firstName = (user?.name ?? 'Friend').split(' ')[0];
   const greeting = greetingFor(new Date().getHours());
   const cardWidth = Math.min(216, width * 0.56);
+  const bannerHeight = Math.min(300, Math.max(240, width * 0.62));
 
   const openEvent = (id: number) => navigation.navigate('EventDetail', { id });
 
   return (
     <Screen scroll={false} style={styles.screen}>
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.sm }]}
+        contentContainerStyle={[styles.content, { paddingTop: insets.top }]}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[palette.navy]} tintColor={palette.navy} />
         }
       >
-        {/* Header */}
+        {/* Header — the church's own JOY plate, with the greeting printed on its foot. */}
         <View style={styles.header}>
-          <View style={styles.headerLeft}>
-            <Text style={styles.eyebrow}>JOY MINISTRIES</Text>
-            <Text style={styles.greeting}>
-              {greeting},{'\n'}
-              {firstName}
-            </Text>
-          </View>
-          <View style={styles.headerActions}>
-            <Pressable
-              onPress={() => navigation.navigate('Notifications')}
-              accessibilityRole="button"
-              accessibilityLabel={unreadNotes ? `Notifications, ${unreadNotes} unread` : 'Notifications'}
-              style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}
-            >
-              <Ionicons name="notifications-outline" size={20} color={palette.ink} />
-              {unreadNotes > 0 ? (
-                <View style={styles.badge}>
-                  <Text style={styles.badgeText}>{unreadNotes > 9 ? '9+' : unreadNotes}</Text>
-                </View>
-              ) : null}
-            </Pressable>
-            <Pressable
-              onPress={() => navigation.navigate('Profile')}
-              accessibilityRole="button"
-              accessibilityLabel="Your profile"
-              style={({ pressed }) => [styles.avatar, pressed && styles.pressed]}
-            >
-              <Text style={styles.avatarLetter}>{firstName[0]?.toUpperCase() ?? 'J'}</Text>
-            </Pressable>
+          <View style={styles.banner}>
+            <Image
+              source={photos.joyBanner}
+              style={[styles.bannerImage, { height: bannerHeight }]}
+              resizeMode="cover"
+              accessibilityIgnoresInvertColors
+            />
+            <View style={styles.headerActions}>
+              <Pressable
+                onPress={() => navigation.navigate('Notifications')}
+                accessibilityRole="button"
+                accessibilityLabel={unreadNotes ? `Notifications, ${unreadNotes} unread` : 'Notifications'}
+                style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}
+              >
+                <Ionicons name="notifications-outline" size={20} color={palette.deep} />
+                {unreadNotes > 0 ? (
+                  <View style={styles.badge}>
+                    <Text style={styles.badgeText}>{unreadNotes > 9 ? '9+' : unreadNotes}</Text>
+                  </View>
+                ) : null}
+              </Pressable>
+              <Pressable
+                onPress={() => navigation.navigate('Profile')}
+                accessibilityRole="button"
+                accessibilityLabel="Your profile"
+                style={({ pressed }) => [styles.avatar, pressed && styles.pressed]}
+              >
+                <Text style={styles.avatarLetter}>{firstName[0]?.toUpperCase() ?? 'J'}</Text>
+              </Pressable>
+            </View>
+            <View style={styles.bannerPlate}>
+              <View style={styles.bannerRule} />
+              <View>
+                <Text style={styles.bannerGreeting}>{greeting},</Text>
+                <Text style={styles.bannerName}>{firstName}</Text>
+              </View>
+            </View>
           </View>
         </View>
 
@@ -186,7 +201,7 @@ export default function DashboardScreen({ navigation }: any) {
             <Text style={styles.searchSub}>Sermons · Events · Ministries</Text>
           </View>
           <View style={styles.searchFilter}>
-            <Ionicons name="options-outline" size={16} color={palette.ink} />
+            <Ionicons name="options-outline" size={16} color={palette.goldDeep} />
           </View>
         </Pressable>
 
@@ -216,6 +231,52 @@ export default function DashboardScreen({ navigation }: any) {
             </Pressable>
           ))}
         </ScrollView>
+
+        {/* Bookstore — My Walk, kept near the top so it is actually seen */}
+        {books.length ? (
+          <View style={styles.storeWrap}>
+            <View style={styles.sectionHead}>
+              <View style={styles.storeHeadText}>
+                <Text style={styles.storeEyebrow}>MY WALK</Text>
+                <Text style={styles.sectionTitle}>Bookstore</Text>
+              </View>
+              <Pressable
+                onPress={() => navigation.navigate('Bookstore')}
+                accessibilityRole="button"
+                accessibilityLabel="Open the bookstore"
+                style={({ pressed }) => [styles.moreBtn, pressed && styles.pressed]}
+              >
+                <Text style={styles.storeMore}>All</Text>
+                <Ionicons name="chevron-forward" size={15} color={palette.goldDeep} />
+              </Pressable>
+            </View>
+
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.storeRow}>
+              {books.slice(0, 4).map((b) => (
+                <Pressable
+                  key={b.id}
+                  onPress={() => navigation.navigate('Bookstore')}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${b.title}, R${Math.round(b.price_cents / 100)}`}
+                  style={({ pressed }) => [styles.storeCard, pressed && styles.pressed]}
+                >
+                  <View style={styles.storeCover}>
+                    <Ionicons
+                      name={b.format === 'ebook' ? 'tablet-portrait-outline' : 'book-outline'}
+                      size={20}
+                      color={palette.navy}
+                    />
+                    <Text style={styles.storeCoverCode}>
+                      {String(b.title).split(' ').filter(Boolean).slice(0, 2).map((w: string) => w[0]).join('')}
+                    </Text>
+                  </View>
+                  <Text style={styles.storeTitle} numberOfLines={2}>{b.title}</Text>
+                  <Text style={styles.storePrice}>R{Math.round(b.price_cents / 100)}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+          </View>
+        ) : null}
 
         {/* Hero — the next gathering */}
         {hero ? (
@@ -295,7 +356,7 @@ export default function DashboardScreen({ navigation }: any) {
             accessibilityLabel="All events"
             style={({ pressed }) => [styles.moreBtn, pressed && styles.pressed]}
           >
-            <Ionicons name="chevron-forward" size={16} color={palette.ink} />
+            <Ionicons name="chevron-forward" size={16} color={palette.goldDeep} />
           </Pressable>
         </View>
 
@@ -351,7 +412,7 @@ export default function DashboardScreen({ navigation }: any) {
             accessibilityLabel="All sermons"
             style={({ pressed }) => [styles.moreBtn, pressed && styles.pressed]}
           >
-            <Ionicons name="chevron-forward" size={16} color={palette.ink} />
+            <Ionicons name="chevron-forward" size={16} color={palette.goldDeep} />
           </Pressable>
         </View>
 
@@ -394,7 +455,7 @@ export default function DashboardScreen({ navigation }: any) {
             accessibilityLabel="All ministries"
             style={({ pressed }) => [styles.moreBtn, pressed && styles.pressed]}
           >
-            <Ionicons name="chevron-forward" size={16} color={palette.ink} />
+            <Ionicons name="chevron-forward" size={16} color={palette.goldDeep} />
           </Pressable>
         </View>
 
@@ -409,7 +470,7 @@ export default function DashboardScreen({ navigation }: any) {
             >
               <View style={styles.gridImageWrap}>
                 <Image
-                  source={photos[(['congregation', 'welcome', 'worship', 'service'] as const)[i % 4]]}
+                  source={ministryPhoto(m.id)}
                   style={styles.gridImage}
                   resizeMode="cover"
                 />
@@ -430,9 +491,6 @@ export default function DashboardScreen({ navigation }: any) {
               <Text style={styles.gridTitle} numberOfLines={1}>
                 {m.name}
               </Text>
-              <Text style={styles.gridMeta} numberOfLines={1}>
-                {m.eyebrow}
-              </Text>
             </Pressable>
           ))}
         </View>
@@ -446,7 +504,7 @@ export default function DashboardScreen({ navigation }: any) {
             accessibilityLabel="All notices"
             style={({ pressed }) => [styles.moreBtn, pressed && styles.pressed]}
           >
-            <Ionicons name="chevron-forward" size={16} color={palette.ink} />
+            <Ionicons name="chevron-forward" size={16} color={palette.goldDeep} />
           </Pressable>
         </View>
 
@@ -498,67 +556,97 @@ const styles = StyleSheet.create({
   screen: { flex: 1, paddingHorizontal: 0, paddingBottom: 0 },
   content: { paddingBottom: 36 },
 
-  header: {
+  header: { paddingHorizontal: 0 },
+  banner: {
+    width: '100%',
+    overflow: 'hidden',
+    backgroundColor: palette.deep,
+  },
+  bannerImage: { width: '100%' },
+  headerActions: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.xl,
+    alignItems: 'center',
+    gap: 10,
   },
-  headerLeft: { flex: 1 },
-  eyebrow: {
-    fontFamily: fonts.bold,
-    fontSize: 10.5,
-    letterSpacing: 1.5,
-    color: palette.muted,
-    includeFontPadding: false,
-  },
-  greeting: {
-    fontFamily: fonts.extra,
-    fontSize: 27,
-    lineHeight: 30,
-    letterSpacing: -0.7,
-    color: palette.ink,
-    marginTop: 3,
-  },
-  headerActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingTop: 2 },
   iconBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: palette.surface,
-    borderWidth: 1,
-    borderColor: palette.line,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: palette.white,
     alignItems: 'center',
     justifyContent: 'center',
+    shadowColor: '#06222F',
+    shadowOpacity: 0.28,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 4,
   },
   badge: {
     position: 'absolute',
-    top: -3,
-    right: -3,
-    minWidth: 18,
-    height: 18,
+    top: -4,
+    right: -4,
+    minWidth: 19,
+    height: 19,
     paddingHorizontal: 4,
-    borderRadius: 9,
-    backgroundColor: palette.navy,
+    borderRadius: 10,
+    backgroundColor: palette.gold,
+    borderWidth: 2,
+    borderColor: palette.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
   badgeText: {
     fontFamily: fonts.bold,
     fontSize: 10,
-    color: palette.white,
+    color: palette.deep,
     lineHeight: 12,
     includeFontPadding: false,
   },
   avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: palette.navy,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: palette.gold,
+    borderWidth: 2,
+    borderColor: palette.white,
     alignItems: 'center',
     justifyContent: 'center',
+    shadowColor: '#06222F',
+    shadowOpacity: 0.28,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 4,
   },
-  avatarLetter: { fontFamily: fonts.bold, fontSize: 16, color: palette.white },
+  avatarLetter: { fontFamily: fonts.bold, fontSize: 16, color: palette.deep },
+  bannerPlate: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    backgroundColor: 'rgba(8,34,49,0.82)',
+  },
+  bannerRule: { width: 3, height: 34, borderRadius: 2, backgroundColor: palette.gold },
+  bannerGreeting: {
+    fontFamily: fonts.semi,
+    fontSize: 11,
+    letterSpacing: 0.6,
+    color: palette.goldSoft,
+  },
+  bannerName: {
+    fontFamily: fonts.extra,
+    fontSize: 19,
+    lineHeight: 23,
+    letterSpacing: -0.4,
+    color: palette.white,
+  },
   pressed: { opacity: 0.72 },
 
   search: {
@@ -571,9 +659,9 @@ const styles = StyleSheet.create({
     paddingRight: 10,
     paddingVertical: 10,
     borderRadius: 999,
-    backgroundColor: palette.surface,
+    backgroundColor: palette.accentSoft,
     borderWidth: 1,
-    borderColor: palette.line,
+    borderColor: palette.accentTrack,
     shadowColor: '#123C4F',
     shadowOpacity: 0.1,
     shadowRadius: 14,
@@ -588,7 +676,7 @@ const styles = StyleSheet.create({
     height: 34,
     borderRadius: 17,
     borderWidth: 1,
-    borderColor: palette.line,
+    borderColor: palette.goldLine,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -604,7 +692,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: palette.negative,
+    backgroundColor: palette.gold,
   },
   catLabel: { fontFamily: fonts.semi, fontSize: 12, color: palette.muted },
 
@@ -684,13 +772,53 @@ const styles = StyleSheet.create({
     marginTop: spacing.xxl + 4,
     marginBottom: spacing.md,
   },
-  sectionTitle: { fontFamily: fonts.extra, fontSize: 19, letterSpacing: -0.3, color: palette.ink },
+  storeWrap: { marginTop: 22 },
+  storeHeadText: { flex: 1 },
+  storeEyebrow: {
+    fontFamily: fonts.bold,
+    fontSize: 9.5,
+    letterSpacing: 1.4,
+    color: palette.goldDeep,
+  },
+  storeMore: { fontFamily: fonts.semi, fontSize: 12, color: palette.goldDeep },
+  storeRow: { gap: 10, paddingTop: 10, paddingRight: 6 },
+  storeCard: {
+    width: 132,
+    padding: 10,
+    borderRadius: 12,
+    backgroundColor: palette.surface,
+    borderWidth: 1,
+    borderColor: palette.line,
+  },
+  storeCover: {
+    height: 74,
+    borderRadius: 8,
+    backgroundColor: palette.accentSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 3,
+    marginBottom: 8,
+  },
+  storeCoverCode: { fontFamily: fonts.bold, fontSize: 9.5, letterSpacing: 0.6, color: palette.navy },
+  storeTitle: { fontFamily: fonts.semi, fontSize: 12.5, lineHeight: 16, color: palette.ink },
+  storePrice: { fontFamily: fonts.bold, fontSize: 12.5, color: palette.navy, marginTop: 4 },
+
+  sectionTitle: {
+    fontFamily: fonts.extra,
+    fontSize: 19,
+    letterSpacing: -0.3,
+    color: palette.ink,
+    borderLeftWidth: 3,
+    borderLeftColor: palette.gold,
+    paddingLeft: 10,
+    lineHeight: 24,
+  },
   moreBtn: {
     width: 32,
     height: 32,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: palette.line,
+    borderColor: palette.goldLine,
     backgroundColor: palette.surface,
     alignItems: 'center',
     justifyContent: 'center',
@@ -757,7 +885,6 @@ const styles = StyleSheet.create({
   gridImageWrap: { borderRadius: 16, overflow: 'hidden', aspectRatio: 1 / 0.9 },
   gridImage: { width: '100%', height: '100%' },
   gridTitle: { fontFamily: fonts.bold, fontSize: 14, color: palette.ink, marginTop: 8 },
-  gridMeta: { fontFamily: fonts.regular, fontSize: 12, color: palette.muted, marginTop: 1 },
 
   notices: { paddingHorizontal: spacing.xl, gap: 12 },
   noticeDark: {
@@ -765,7 +892,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: spacing.lg,
   },
-  noticeDarkKicker: { fontFamily: fonts.bold, fontSize: 10, letterSpacing: 1.4, color: palette.sky },
+  noticeDarkKicker: { fontFamily: fonts.bold, fontSize: 10, letterSpacing: 1.4, color: palette.gold },
   noticeDarkTitle: {
     fontFamily: fonts.bold,
     fontSize: 16,
@@ -806,7 +933,7 @@ const styles = StyleSheet.create({
     marginHorizontal: spacing.xl,
     paddingTop: spacing.xl,
     borderTopWidth: 1,
-    borderTopColor: palette.line,
+    borderTopColor: palette.goldLine,
     alignItems: 'center',
     gap: 2,
   },

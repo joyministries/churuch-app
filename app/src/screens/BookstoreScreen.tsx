@@ -234,7 +234,7 @@ export default function BookstoreScreen({ navigation }: any) {
           </View>
           <View style={styles.crossBody}>
             <Text style={styles.crossTitle}>Studying, not just reading?</Text>
-            <Text style={styles.crossMeta}>Bible School registration is in the Library</Text>
+            <Text style={styles.crossMeta}>Bible School reading and enrolment live in Media</Text>
           </View>
           <Ionicons name="chevron-forward" size={16} color={palette.control} />
         </Pressable>

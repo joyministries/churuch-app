@@ -4,4 +4,4 @@
 set -euo pipefail
 cd /home/unknwn/church-app/app
 export EXPO_NO_TELEMETRY=1
-exec /home/unknwn/.local/bin/npx expo start --tunnel --port 8081
+exec /home/unknwn/.local/bin/npx expo start --tunnel --port 8081 --clear

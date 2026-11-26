@@ -6,20 +6,20 @@
  * is the sole accent. No shadows on things at rest.
  */
 export const palette = {
-  // Core surfaces
-  ground: '#FAF8F5',
+  // Core surfaces — cool paper, so the brand blue has room around it
+  ground: '#F2F7FA',
   surface: '#FFFFFF',
-  raised: '#F3F2ED',
+  raised: '#E9F1F6',
   paper: '#FFFFFF',
-  canvas: '#FAF8F5',
+  canvas: '#F2F7FA',
 
-  // Text and lines
-  ink: '#1C1915',
-  muted: '#8C8275',
-  border: '#E7E2D8',
-  line: '#E7E2D8',
-  rule: '#EFEAE1',
-  control: '#D6D0C5',
+  // Text and lines — petrol ink rather than warm black
+  ink: '#132029',
+  muted: '#75838D',
+  border: '#DCE7EF',
+  line: '#DFE9F0',
+  rule: '#E7EFF5',
+  control: '#CFDCE5',
 
   // Accent — brand blue is the sole hue
   accent: '#2C97C5',
@@ -27,6 +27,12 @@ export const palette = {
   accentSoft: '#EAF4FA',
   accentTrack: '#D6E8F4',
   accentInk: '#1B6F94',
+
+  // Gold — a sprinkle, never a wash: rules, rings, active states, one label
+  gold: '#C8A23C',
+  goldDeep: '#94741C',
+  goldSoft: '#F5ECD4',
+  goldLine: '#E3D3A4',
 
   // Semantic
   positive: '#2E7D4E',
@@ -58,7 +64,7 @@ export const palette = {
 
   // Dark mode surfaces
   onDark: '#F7F4EF',
-  onDarkMuted: '#B3A99C',
+  onDarkMuted: '#AFC0CA',
   hairlineDark: 'rgba(255,255,255,0.12)',
   glassDark: 'rgba(255,255,255,0.07)',
   deep: '#123C4F',

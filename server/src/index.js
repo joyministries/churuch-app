@@ -1,5 +1,6 @@
 import express from 'express';
 import helmet from 'helmet';
+import compression from 'compression';
 import cors from 'cors';
 import morgan from 'morgan';
 import session from 'express-session';
@@ -40,6 +41,7 @@ app.set('views', path.join(serverRoot, 'views'));
 app.locals.appName = 'Joy Ministries Admin';
 
 app.use(helmet({ contentSecurityPolicy: false }));
+app.use(compression());
 app.use(cors({ origin: process.env.CORS_ORIGIN || '*' }));
 app.use(morgan('dev'));
 app.use(express.json({ limit: '1mb' }));

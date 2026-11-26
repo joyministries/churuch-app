@@ -65,7 +65,7 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
             <Ionicons
               name={focused ? icons.active : icons.inactive}
               size={19}
-              color={focused ? palette.navy : palette.muted}
+              color={focused ? palette.gold : palette.onDarkMuted}
             />
             <Text style={[styles.label, focused && styles.labelActive]} numberOfLines={1}>
               {label}
@@ -81,9 +81,9 @@ const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
     alignItems: 'stretch',
-    backgroundColor: palette.paper,
+    backgroundColor: palette.deep,
     borderTopWidth: 1,
-    borderTopColor: palette.line,
+    borderTopColor: 'rgba(200,162,60,0.45)',
     paddingHorizontal: 0,
   },
   /* The active tab is marked by a rule at the top edge, like an index tab —
@@ -97,9 +97,9 @@ const styles = StyleSheet.create({
     borderTopWidth: 2,
     borderTopColor: 'transparent',
   },
-  tabActive: { borderTopColor: palette.navy },
-  label: { fontSize: 10, fontFamily: fonts.medium, color: palette.muted },
-  labelActive: { color: palette.navy, fontFamily: fonts.semi },
+  tabActive: { borderTopColor: palette.gold },
+  label: { fontSize: 10, fontFamily: fonts.medium, color: palette.onDarkMuted },
+  labelActive: { color: palette.gold, fontFamily: fonts.semi },
 });
 
 export default TabBar;

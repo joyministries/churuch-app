@@ -40,6 +40,16 @@ type Application = {
   level: string;
 };
 
+type Material = {
+  id: number;
+  title: string;
+  kind: 'notes' | 'book' | 'audio' | 'video' | 'guide';
+  summary: string | null;
+  pages: number | null;
+  course_code: string | null;
+  completed: boolean;
+};
+
 const money = (cents: number) => (cents ? `R${Math.round(cents / 100)}` : 'Free');
 
 const STATUS: Record<string, { bg: string; ink: string; label: string }> = {
@@ -61,7 +71,11 @@ export default function BibleSchoolScreen({ navigation }: any) {
 
   const [courses, setCourses] = useState<Course[]>([]);
   const [enrolled, setEnrolled] = useState(0);
+  const [memberEnrolled, setMemberEnrolled] = useState(false);
   const [apps, setApps] = useState<Application[]>([]);
+  const [materials, setMaterials] = useState<Material[]>([]);
+  const [readCount, setReadCount] = useState(0);
+  const [totalMaterials, setTotalMaterials] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
 
   const [active, setActive] = useState<Course | null>(null);
@@ -76,13 +90,25 @@ export default function BibleSchoolScreen({ navigation }: any) {
 
   const load = async () => {
     try {
-      const [res, mine] = await Promise.all([
+      const [res, mine, shelf, me] = await Promise.all([
         api<{ courses: Course[]; enrolled: number }>('/school/courses'),
         api<Application[]>('/school/registrations').catch(() => []),
+        api<{ materials: Material[]; completed: number; total: number }>('/school/materials').catch(() => null),
+        api<{ enrolled: boolean; progress: { completed: number; total: number } }>('/school/me').catch(() => null),
       ]);
       setCourses(res.courses ?? []);
       setEnrolled(res.enrolled ?? 0);
       setApps(mine);
+      if (shelf) {
+        setMaterials(shelf.materials ?? []);
+        setReadCount(shelf.completed ?? 0);
+        setTotalMaterials(shelf.total ?? 0);
+      }
+      if (me) {
+        setMemberEnrolled(Boolean(me.enrolled));
+        setReadCount(me.progress?.completed ?? 0);
+        setTotalMaterials(me.progress?.total ?? 0);
+      }
     } catch {}
   };
 
@@ -94,6 +120,22 @@ export default function BibleSchoolScreen({ navigation }: any) {
     setRefreshing(true);
     await load();
     setRefreshing(false);
+  };
+
+  const toggleMaterial = async (m: Material) => {
+    setMaterials((rows) => rows.map((r) => (r.id === m.id ? { ...r, completed: !r.completed } : r)));
+    setReadCount((n) => (m.completed ? Math.max(0, n - 1) : n + 1));
+    try {
+      const res = await api<{ completed: boolean; read: number }>(`/school/materials/${m.id}/toggle`, {
+        method: 'POST',
+      });
+      setMaterials((rows) => rows.map((r) => (r.id === m.id ? { ...r, completed: res.completed } : r)));
+      setReadCount(res.read);
+    } catch {
+      /* Put the tick back if the server refused. */
+      setMaterials((rows) => rows.map((r) => (r.id === m.id ? { ...r, completed: m.completed } : r)));
+      setReadCount((n) => (m.completed ? n + 1 : Math.max(0, n - 1)));
+    }
   };
 
   const appliedTo = (courseId: number) => {
@@ -174,6 +216,69 @@ export default function BibleSchoolScreen({ navigation }: any) {
             <Text style={styles.statLabel}>your applications</Text>
           </View>
         </View>
+
+        {/* Reading progress for anyone already on the course */}
+        <View style={styles.progressCard}>
+          <View style={styles.progressHead}>
+            <View>
+              <Text style={styles.progressEyebrow}>YOUR READING</Text>
+              <Text style={styles.progressTitle}>
+                {memberEnrolled ? 'Keep going — you are on the course' : 'Start with the reading'}
+              </Text>
+            </View>
+            <Text style={styles.progressPct}>
+              {totalMaterials ? Math.round((readCount / totalMaterials) * 100) : 0}%
+            </Text>
+          </View>
+          <View style={styles.progressTrack}>
+            <View
+              style={[
+                styles.progressFill,
+                { width: `${totalMaterials ? Math.round((readCount / totalMaterials) * 100) : 0}%` },
+              ]}
+            />
+          </View>
+          <Text style={styles.progressMeta}>
+            {readCount} of {totalMaterials} readings finished
+            {memberEnrolled ? ' · progress is saved to your account' : ' · tick each one as you read it'}
+          </Text>
+        </View>
+
+        <Text style={styles.blockTitle}>Reading materials</Text>
+        {materials.map((m) => (
+          <Pressable
+            key={m.id}
+            onPress={() => toggleMaterial(m)}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: m.completed }}
+            accessibilityLabel={`${m.title}${m.completed ? ', finished' : ', not finished'}`}
+            style={({ pressed }) => [styles.material, m.completed && styles.materialDone, pressed && styles.pressed]}
+          >
+            <View style={[styles.tick, m.completed && styles.tickOn]}>
+              {m.completed ? <Ionicons name="checkmark" size={14} color={palette.white} /> : null}
+            </View>
+            <View style={styles.materialBody}>
+              <View style={styles.materialHead}>
+                <Text style={styles.materialTitle} numberOfLines={2}>{m.title}</Text>
+                {m.course_code ? <Text style={styles.materialCode}>{m.course_code}</Text> : null}
+              </View>
+              {m.summary ? (
+                <Text style={styles.materialSummary} numberOfLines={2}>{m.summary}</Text>
+              ) : null}
+              <Text style={styles.materialMeta}>
+                {m.kind}
+                {m.pages ? ` · ${m.pages} pages` : ''}
+                {m.completed ? ' · finished' : ''}
+              </Text>
+            </View>
+          </Pressable>
+        ))}
+
+        <Text style={styles.blockTitle}>Enrol in a course</Text>
+        <Text style={styles.blockIntro}>
+          Reading is open to everyone. If you want the course — the classes, the assessment and the
+          certificate — register below and the office will confirm your place.
+        </Text>
 
         {courses.map((c) => {
           const mine = appliedTo(c.id);
@@ -421,6 +526,61 @@ const styles = StyleSheet.create({
 
   statusPill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
   statusText: { fontFamily: fonts.bold, fontSize: 10.5, letterSpacing: 0.3 },
+
+  progressCard: {
+    backgroundColor: palette.surface,
+    borderWidth: 1,
+    borderColor: palette.line,
+    borderRadius: 16,
+    padding: spacing.lg,
+    marginTop: spacing.lg,
+  },
+  progressHead: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: spacing.md },
+  progressEyebrow: { fontFamily: fonts.bold, fontSize: 9.5, letterSpacing: 1.4, color: palette.muted },
+  progressTitle: { fontFamily: fonts.extra, fontSize: 16, letterSpacing: -0.3, color: palette.ink, marginTop: 3 },
+  progressPct: { fontFamily: fonts.extra, fontSize: 22, color: palette.navy },
+  progressTrack: {
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: palette.rule,
+    overflow: 'hidden',
+    marginTop: spacing.md,
+  },
+  progressFill: { height: 6, borderRadius: 3, backgroundColor: palette.navy },
+  progressMeta: { fontFamily: fonts.regular, fontSize: 11.5, color: palette.muted, marginTop: 8 },
+
+  blockTitle: { fontFamily: fonts.extra, fontSize: 18, color: palette.ink, marginTop: spacing.xxl, marginBottom: 4 },
+  blockIntro: { fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 18, color: palette.muted, marginBottom: spacing.sm },
+
+  material: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.md,
+    backgroundColor: palette.surface,
+    borderWidth: 1,
+    borderColor: palette.line,
+    borderRadius: 12,
+    padding: spacing.md,
+    marginTop: spacing.sm,
+  },
+  materialDone: { backgroundColor: palette.accentSoft, borderColor: palette.accentSoft },
+  tick: {
+    width: 22,
+    height: 22,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: palette.control,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 1,
+  },
+  tickOn: { backgroundColor: palette.navy, borderColor: palette.navy },
+  materialBody: { flex: 1 },
+  materialHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  materialTitle: { flex: 1, fontFamily: fonts.semi, fontSize: 13.5, color: palette.ink },
+  materialCode: { fontFamily: fonts.bold, fontSize: 9.5, letterSpacing: 0.5, color: palette.navy },
+  materialSummary: { fontFamily: fonts.regular, fontSize: 11.5, lineHeight: 16, color: palette.muted, marginTop: 3 },
+  materialMeta: { fontFamily: fonts.regular, fontSize: 10.5, color: palette.muted, marginTop: 5, textTransform: 'capitalize' },
 
   sectionTitle: { fontFamily: fonts.extra, fontSize: 18, color: palette.ink, marginTop: spacing.xxl, marginBottom: spacing.sm },
   appRow: {

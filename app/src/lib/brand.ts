@@ -56,8 +56,6 @@ export const socialLinks: SocialLink[] = [
 
 export interface Ministry {
   id: string;
-  /** Editorial kicker shown above the name. */
-  eyebrow: string;
   name: string;
   blurb: string;
   /** One line on what the group actually does week to week. */
@@ -76,7 +74,6 @@ export const ministriesIntro =
 export const ministries: Ministry[] = [
   {
     id: 'youth',
-    eyebrow: 'Next Generation',
     name: 'Youth Ministry',
     blurb:
       'Empowering teenagers to stand firm in their faith, discover their God-given identity, and navigate culture with biblical truth and bold passion.',
@@ -89,7 +86,6 @@ export const ministries: Ministry[] = [
   },
   {
     id: 'young-adults',
-    eyebrow: 'Purpose & Transition',
     name: 'Young Adults Ministry',
     blurb:
       'A dynamic community for university students and young professionals navigating careers, relationships, and major life decisions anchored in faith.',
@@ -102,7 +98,6 @@ export const ministries: Ministry[] = [
   },
   {
     id: 'women',
-    eyebrow: 'Sisterhood & Grace',
     name: "Women's Ministry",
     blurb:
       'A supportive community of women cultivating deep spiritual roots, building lasting relationships, and encouraging one another in homes, careers, and families.',
@@ -115,7 +110,6 @@ export const ministries: Ministry[] = [
   },
   {
     id: 'men',
-    eyebrow: 'Strength & Integrity',
     name: "Men's Ministry",
     blurb:
       'Building men of godly character, accountability, and strong leadership to serve as pillars of strength in their homes, workplaces, and local church communities.',
@@ -128,7 +122,6 @@ export const ministries: Ministry[] = [
   },
   {
     id: 'children',
-    eyebrow: 'Little Believers',
     name: "Children's Ministry",
     blurb:
       'Providing a safe, fun, and spiritually engaging environment where children learn foundational biblical truths through creative teaching and interactive care.',
@@ -141,7 +134,6 @@ export const ministries: Ministry[] = [
   },
   {
     id: 'intercessors',
-    eyebrow: 'Spiritual Watchmen',
     name: 'Intercessory Ministry',
     blurb:
       'The spiritual engine room of Joy Ministries. A dedicated group of watchmen committed to standing in the gap in prayer, covering the leadership, campuses, services, and community needs.',
@@ -154,7 +146,6 @@ export const ministries: Ministry[] = [
   },
   {
     id: 'outreach',
-    eyebrow: 'Beyond The Walls',
     name: 'Community Outreach',
     blurb:
       'Carrying the love of Christ into Lambton and the wider Germiston community through food parcels, home visits, school support, and practical care for families doing it hard.',
@@ -167,7 +158,6 @@ export const ministries: Ministry[] = [
   },
   {
     id: 'worship',
-    eyebrow: 'Sound & Sanctuary',
     name: 'Worship Ministry',
     blurb:
       'The sound of the house. Singers and musicians who lead the congregation into the presence of God with reverence, craft, and a life that matches the song.',
@@ -180,7 +170,6 @@ export const ministries: Ministry[] = [
   },
   {
     id: 'media',
-    eyebrow: 'Behind The Scenes',
     name: 'Media Team',
     blurb:
       'Cameras, sound desk, livestream, and socials — the crew that makes sure nobody misses a service, whether they are in the room or watching from home.',
