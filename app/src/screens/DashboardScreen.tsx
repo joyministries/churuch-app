@@ -303,7 +303,7 @@ export default function DashboardScreen({ navigation }: any) {
               <Image source={photoFor(hero.id)} style={styles.heroImage} resizeMode="cover" />
               <View style={styles.heroChip}>
                 <Text style={styles.heroChipText}>
-                  Next up{heroDate ? ` · ${WEEKDAYS[heroDate.getDay()]}` : ''}
+                  Next up
                 </Text>
               </View>
               <Pressable
@@ -323,9 +323,7 @@ export default function DashboardScreen({ navigation }: any) {
 
             <Text style={styles.heroTitle}>{hero.title}</Text>
             <Text style={styles.heroMeta}>
-              {heroDate ? `${WEEKDAYS[heroDate.getDay()]} ${heroDate.getDate()} ${MONTHS[heroDate.getMonth()]} · ` : ''}
-              {clock(heroDate)}
-              {hero.location ? ` · ${hero.location}` : ''}
+              {heroDate ? `${WEEKDAYS[heroDate.getDay()]} ${heroDate.getDate()} ${MONTHS[heroDate.getMonth()]}` : ''}
             </Text>
 
             <View style={styles.goingRow}>
@@ -408,8 +406,7 @@ export default function DashboardScreen({ navigation }: any) {
                   {e.title}
                 </Text>
                 <Text style={styles.cardMeta} numberOfLines={1}>
-                  {clock(d)}
-                  {e.location ? ` · ${e.location}` : ''}
+                  {e.location ? e.location : ''}
                 </Text>
               </Pressable>
             );
@@ -501,7 +498,7 @@ export default function DashboardScreen({ navigation }: any) {
                   />
                 </Pressable>
               </View>
-              <Text style={styles.gridTitle} numberOfLines={1}>
+              <Text style={styles.gridTitle} numberOfLines={2}>
                 {m.name}
               </Text>
             </Pressable>
@@ -556,9 +553,6 @@ export default function DashboardScreen({ navigation }: any) {
 
         <View style={styles.foot}>
           <Text style={styles.footLine}>{brand.location}</Text>
-          <Text style={styles.footLine}>
-            {heroDate ? `Next service ${WEEKDAYS[heroDate.getDay()]} ${clock(heroDate)}` : 'Sunday service 08:30'}
-          </Text>
         </View>
       </ScrollView>
     </Screen>
@@ -897,7 +891,7 @@ const styles = StyleSheet.create({
   gridItem: { width: '47.6%' },
   gridImageWrap: { borderRadius: 16, overflow: 'hidden', aspectRatio: 1 / 0.9 },
   gridImage: { width: '100%', height: '100%' },
-  gridTitle: { fontFamily: fonts.bold, fontSize: 14, color: palette.ink, marginTop: 8 },
+  gridTitle: { fontFamily: fonts.bold, fontSize: 14, color: palette.ink, marginTop: 8, lineHeight: 18 },
 
   notices: { paddingHorizontal: spacing.xl, gap: 12 },
   noticeDark: {
