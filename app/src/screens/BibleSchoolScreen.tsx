@@ -11,6 +11,7 @@ import {
   Platform,
   ActivityIndicator,
   RefreshControl,
+  Linking,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -79,6 +80,7 @@ export default function BibleSchoolScreen({ navigation }: any) {
   const [refreshing, setRefreshing] = useState(false);
 
   const [active, setActive] = useState<Course | null>(null);
+  const [showTicuModal, setShowTicuModal] = useState(false);
   const [fullName, setFullName] = useState(user?.name ?? '');
   const [email, setEmail] = useState(user?.email ?? '');
   const [phone, setPhone] = useState(user?.phone ?? '');
@@ -199,6 +201,24 @@ export default function BibleSchoolScreen({ navigation }: any) {
           The church&apos;s own curriculum — the same notes our leaders study. Ask to join a course and the office
           will confirm your place.
         </Text>
+
+        {/* TICU Book Store — prominent at top */}
+        <Pressable
+          onPress={() => setShowTicuModal(true)}
+          accessibilityRole="button"
+          accessibilityLabel="Open TICU Book Store"
+          style={({ pressed }) => [styles.ticuCard, pressed && styles.ticuPressed]}
+        >
+          <View style={styles.ticuIconWrap}>
+            <Ionicons name="book-outline" size={28} color={palette.white} />
+          </View>
+          <View style={styles.ticuContent}>
+            <Text style={styles.ticuEyebrow}>TICU BOOK STORE</Text>
+            <Text style={styles.ticuTitle}>External book store</Text>
+            <Text style={styles.ticuSub}>Browse and register for TICU resources at <Text style={styles.ticuLink}>ticu.vercel.app</Text></Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={palette.white} />
+        </Pressable>
 
         <View style={styles.stats}>
           <View style={styles.stat}>
@@ -469,6 +489,77 @@ export default function BibleSchoolScreen({ navigation }: any) {
           </KeyboardAvoidingView>
         </View>
       </Modal>
+
+      {/* TICU Book Store Modal */}
+      <Modal visible={showTicuModal} transparent animationType="slide" onRequestClose={() => setShowTicuModal(false)}>
+        <View style={styles.backdrop}>
+          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+            <View style={[styles.sheet, { paddingBottom: insets.bottom + spacing.lg }]}>
+              <View style={styles.sheetHandle} />
+              <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+                <View style={styles.ticuSheetHeader}>
+                  <Ionicons name="book-outline" size={28} color={palette.white} />
+                  <Text style={styles.ticuSheetTitle}>TICU Book Store</Text>
+                  <Text style={styles.ticuSheetSub}>Register for TICU resources</Text>
+                </View>
+                <Text style={styles.ticuSheetDesc}>
+                  This will open the external TICU book store at <Text style={styles.ticuLink}>ticu.vercel.app</Text>
+                  where you can browse and register for TICU resources.
+                </Text>
+                <Text style={styles.label}>Full name</Text>
+                <TextInput
+                  style={styles.input}
+                  value={fullName}
+                  onChangeText={setFullName}
+                  placeholder="Full name"
+                  placeholderTextColor={palette.muted}
+                />
+                <Text style={styles.label}>Email</Text>
+                <TextInput
+                  style={styles.input}
+                  value={email}
+                  onChangeText={setEmail}
+                  placeholder="you@example.com"
+                  placeholderTextColor={palette.muted}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                />
+                <Text style={styles.label}>Phone</Text>
+                <TextInput
+                  style={styles.input}
+                  value={phone}
+                  onChangeText={setPhone}
+                  placeholder="072 123 4567"
+                  placeholderTextColor={palette.muted}
+                  keyboardType="phone-pad"
+                />
+                <Text style={styles.label}>Ministry you serve in (optional)</Text>
+                <TextInput
+                  style={styles.input}
+                  value={ministry}
+                  onChangeText={setMinistry}
+                  placeholder="Youth, worship, ushers…"
+                  placeholderTextColor={palette.muted}
+                />
+                <Pressable
+                  onPress={() => {
+                    Linking.openURL('https://ticu.vercel.app/');
+                    setShowTicuModal(false);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel="Open TICU Book Store"
+                  style={({ pressed }) => [styles.submit, pressed && { opacity: 0.85 }]}
+                >
+                  <Text style={styles.submitText}>Open TICU Book Store</Text>
+                </Pressable>
+                <Pressable onPress={() => setShowTicuModal(false)} accessibilityRole="button" style={styles.cancel}>
+                  <Text style={styles.cancelText}>Cancel</Text>
+                </Pressable>
+              </ScrollView>
+            </View>
+          </KeyboardAvoidingView>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -677,4 +768,47 @@ const styles = StyleSheet.create({
   submitText: { fontFamily: fonts.bold, fontSize: 15, color: palette.white },
   cancel: { alignItems: 'center', paddingVertical: spacing.md },
   cancelText: { fontFamily: fonts.semi, fontSize: 13.5, color: palette.muted },
+
+  // TICU Book Store
+  ticuCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    backgroundColor: palette.navy,
+    borderRadius: 16,
+    padding: spacing.lg,
+    marginTop: spacing.lg,
+    marginBottom: spacing.md,
+  },
+  ticuPressed: { opacity: 0.85 },
+  ticuIconWrap: {
+    width: 52,
+    height: 52,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255,255,255,0.15)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  ticuContent: { flex: 1 },
+  ticuEyebrow: { fontFamily: fonts.bold, fontSize: 9.5, letterSpacing: 1.4, color: 'rgba(255,255,255,0.7)' },
+  ticuTitle: { fontFamily: fonts.extra, fontSize: 18, letterSpacing: -0.3, color: palette.white, marginTop: 2 },
+  ticuSub: { fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 18, color: 'rgba(255,255,255,0.85)', marginTop: 4 },
+  ticuLink: { color: palette.gold, fontFamily: fonts.bold, textDecorationLine: 'underline' },
+
+  // TICU Sheet
+  ticuSheetHeader: {
+    alignItems: 'center',
+    marginBottom: spacing.lg,
+    gap: spacing.sm,
+  },
+  ticuSheetTitle: { fontFamily: fonts.extra, fontSize: 22, letterSpacing: -0.5, color: palette.ink },
+  ticuSheetSub: { fontFamily: fonts.medium, fontSize: 13, color: palette.navy },
+  ticuSheetDesc: {
+    fontFamily: fonts.regular,
+    fontSize: 13.5,
+    lineHeight: 20,
+    color: palette.muted,
+    marginBottom: spacing.lg,
+    textAlign: 'center',
+  },
 });

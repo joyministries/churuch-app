@@ -8,6 +8,7 @@ import {
   Pressable,
   Image,
   useWindowDimensions,
+  Linking,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -22,9 +23,17 @@ import { chatRooms, unreadCount } from '../lib/chat';
 
 const { palette, spacing, fonts } = theme;
 
-const CATEGORIES = [
+type Category = {
+  label: string;
+  icon: string;
+  screen: string;
+  external?: boolean;
+};
+
+const CATEGORIES: readonly Category[] = [
   { label: 'Chats', icon: 'chatbubbles-outline', screen: 'ChatHub' },
   { label: 'Prayer', icon: 'heart-outline', screen: 'Pray' },
+  { label: 'TICU Book Store', icon: 'book-outline', screen: 'TICUBookStore', external: true },
   { label: 'Give', icon: 'card-outline', screen: 'Give' },
   { label: 'Sermons', icon: 'play-circle-outline', screen: 'Media' },
   { label: 'Events', icon: 'calendar-outline', screen: 'Events' },
@@ -217,7 +226,11 @@ export default function DashboardScreen({ navigation }: any) {
               key={c.label}
               onPress={() => {
                 touchAction(c.screen);
-                navigation.navigate(c.screen);
+                if (c.external) {
+                  Linking.openURL('https://ticu.vercel.app/');
+                } else {
+                  navigation.navigate(c.screen);
+                }
               }}
               accessibilityRole="button"
               accessibilityLabel={c.label}
