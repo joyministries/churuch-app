@@ -6,7 +6,7 @@ import { useAuthStore } from '@/store/auth';
 import { adminRoutes } from '@/lib/utils';
 import { cn } from '@/lib/cn';
 import {
-  LayoutDashboard, Users, MapPin, FileText, LogOut, Menu, X, ChevronDown,
+  LayoutDashboard, Users, MapPin, FileText, LogOut, Menu, X,
   type LucideIcon
 } from 'lucide-react';
 import { useState } from 'react';
@@ -24,7 +24,7 @@ export default function Sidebar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div>
+    <>
       <button
         className="lg:hidden fixed top-4 left-4 z-50 p-2 bg-white border rounded-lg shadow"
         onClick={() => setMobileOpen(true)}
@@ -105,6 +105,6 @@ export default function Sidebar() {
           aria-hidden="true"
         />
       )}
-    </div>
+    </>
   );
 }

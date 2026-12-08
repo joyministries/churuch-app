@@ -50,8 +50,8 @@ export default function CampusesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Campuses</h1>
-          <p className="text-gray-500">Manage church campus locations</p>
+          <h1 className="text-2xl font-bold text-ink">Campuses</h1>
+          <p className="text-muted">Manage church campus locations</p>
         </div>
         <button
           onClick={() => { setForm({ name: '', slug: '', address: '', service_times: '', phone: '', is_primary: false }); setEditing(null); }}
@@ -63,14 +63,14 @@ export default function CampusesPage() {
       </div>
 
       {campuses.map((campus) => (
-        <div key={campus.id} className="bg-white rounded-xl border border-gray-200 p-6">
+        <div key={campus.id} className="bg-white rounded-xl border border-sky-200 p-6 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-lg font-semibold text-gray-900">{campus.name}</h3>
-              <p className="text-gray-500">{campus.address || 'No address'}</p>
+              <h3 className="text-lg font-semibold text-ink">{campus.name}</h3>
+              <p className="text-muted">{campus.address || 'No address'}</p>
             </div>
             <div className="flex gap-2">
-              <button onClick={() => handleEdit(campus)} className="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg text-gray-700">
+              <button onClick={() => handleEdit(campus)} className="px-3 py-1 text-sm bg-sky-100 hover:bg-sky-200 rounded-lg text-blue-700">
                 Edit
               </button>
               <button onClick={() => handleDelete(campus.id)} className="px-3 py-1 text-sm bg-red-100 hover:bg-red-200 rounded-lg text-red-700">
@@ -84,53 +84,53 @@ export default function CampusesPage() {
       {editing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <div className="bg-white rounded-xl p-6 w-full max-w-md mx-4 max-h-[90vh] overflow-y-auto">
-            <h2 className="text-xl font-bold mb-4">{editing ? 'Edit Campus' : 'Add Campus'}</h2>
+            <h2 className="text-xl font-bold mb-4 text-ink">{editing ? 'Edit Campus' : 'Add Campus'}</h2>
             <form onSubmit={(e) => { e.preventDefault(); }} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
+                <label className="block text-sm font-medium text-muted mb-1">Name</label>
                 <input
                   type="text"
                   value={form.name}
                   onChange={(e) => setForm({...form, name: e.target.value})}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 border border-sky-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Slug</label>
+                <label className="block text-sm font-medium text-muted mb-1">Slug</label>
                 <input
                   type="text"
                   value={form.slug}
                   onChange={(e) => setForm({...form, slug: e.target.value})}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 border border-sky-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Address</label>
+                <label className="block text-sm font-medium text-muted mb-1">Address</label>
                 <textarea
                   value={form.address}
                   onChange={(e) => setForm({...form, address: e.target.value})}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 border border-sky-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   rows={3}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Service Times</label>
+                <label className="block text-sm font-medium text-muted mb-1">Service Times</label>
                 <input
                   type="text"
                   value={form.service_times}
                   onChange={(e) => setForm({...form, service_times: e.target.value})}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 border border-sky-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                <label className="block text-sm font-medium text-muted mb-1">Phone</label>
                 <input
                   type="text"
                   value={form.phone}
                   onChange={(e) => setForm({...form, phone: e.target.value})}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 border border-sky-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <div className="flex items-center gap-2">
@@ -139,15 +139,15 @@ export default function CampusesPage() {
                   id="is_primary"
                   checked={form.is_primary}
                   onChange={(e) => setForm({...form, is_primary: e.target.checked})}
-                  className="h-4 w-4 text-blue-600 rounded border-gray-300"
+                  className="h-4 w-4 text-blue-600 rounded border-sky-300"
                 />
-                <label htmlFor="is_primary" className="text-sm text-gray-700">Primary Campus</label>
+                <label htmlFor="is_primary" className="text-sm text-muted">Primary Campus</label>
               </div>
               <div className="flex justify-end gap-3 pt-4">
                 <button
                   type="button"
                   onClick={() => setEditing(null)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
+                  className="px-4 py-2 border border-sky-300 rounded-lg text-muted hover:bg-mist"
                 >
                   Cancel
                 </button>

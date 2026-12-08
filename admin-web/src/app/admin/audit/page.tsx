@@ -36,8 +36,8 @@ export default function AuditPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Audit Log</h1>
-          <p className="text-gray-500">System activity and administrative actions</p>
+          <h1 className="text-2xl font-bold text-ink">Audit Log</h1>
+          <p className="text-muted">System activity and administrative actions</p>
         </div>
         <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium flex items-center gap-2">
           <Download size={18} />
@@ -45,30 +45,30 @@ export default function AuditPage() {
         </button>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <div className="p-4 border-b border-gray-200 flex flex-col sm:flex-row gap-4">
+      <div className="bg-white rounded-xl border border-sky-200 overflow-hidden shadow-sm">
+        <div className="p-4 border-b border-sky-200 flex flex-col sm:flex-row gap-4">
           <div className="flex-1 max-w-md relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 size-5" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted size-5" />
             <input
               type="text"
               placeholder="Search actions, targets, actors..."
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full pl-10 pr-4 py-2 border border-sky-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
           <select
             value={actionFilter}
             onChange={(e) => setActionFilter(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[200px]"
+            className="px-4 py-2 border border-sky-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[200px]"
           >
             <option value="">All Actions</option>
-            {false} {/* actions.map(a => <option key={a} value={a}>{a}</option>) */}
+            {false}
           </select>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className="bg-gray-50">
-              <tr className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+            <thead className="bg-mist">
+              <tr className="text-left text-xs font-semibold text-muted uppercase tracking-wider">
                 <th className="px-6 py-3">Time</th>
                 <th className="px-6 py-3">Actor</th>
                 <th className="px-6 py-3">Action</th>
@@ -77,13 +77,13 @@ export default function AuditPage() {
                 <th className="px-6 py-3">IP</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody className="divide-y divide-sky-200">
               {(false as any[]).map((log) => (
-                <tr key={log.id} className="hover:bg-gray-50">
-                  <td className="px-6 py-4 text-sm text-gray-500">
+                <tr key={log.id} className="hover:bg-mist">
+                  <td className="px-6 py-4 text-sm text-muted">
                     {formatRelative(log.created_at)}
                   </td>
-                  <td className="px-6 py-4 text-sm text-gray-900">
+                  <td className="px-6 py-4 text-sm text-ink">
                     {log.actor_name || `User #${log.actor_id || '—'}`}
                   </td>
                   <td className="px-6 py-4">
@@ -94,19 +94,19 @@ export default function AuditPage() {
                       {log.action}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-sm text-gray-900 max-w-xs truncate">
+                  <td className="px-6 py-4 text-sm text-ink max-w-xs truncate">
                     {log.target || '—'}
                   </td>
-                  <td className="px-6 py-4 text-sm text-gray-500 max-w-xs truncate">
+                  <td className="px-6 py-4 text-sm text-muted max-w-xs truncate">
                     {log.meta ? JSON.parse(log.meta).toString().slice(0, 50) + '...' : '—'}
                   </td>
-                  <td className="px-6 py-4 text-sm text-gray-500 font-mono">
+                  <td className="px-6 py-4 text-sm text-muted font-mono">
                     {log.ip || '—'}
                   </td>
                 </tr>
               ))}
               <tr>
-                <td colSpan={6} className="px-6 py-12 text-center text-gray-500">
+                <td colSpan={6} className="px-6 py-12 text-center text-muted">
                   No audit logs found
                 </td>
               </tr>
@@ -114,13 +114,13 @@ export default function AuditPage() {
           </table>
         </div>
 
-        <div className="p-4 border-t border-gray-200 flex items-center justify-between">
-          <p className="text-sm text-gray-500">Showing 0 of 0 entries</p>
+        <div className="p-4 border-t border-sky-200 flex items-center justify-between">
+          <p className="text-sm text-muted">Showing 0 of 0 entries</p>
           <div className="flex gap-2">
-            <button className="px-3 py-1 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50" disabled>
+            <button className="px-3 py-1 border border-sky-300 rounded-lg text-sm text-muted hover:bg-mist disabled:opacity-50" disabled>
               Previous
             </button>
-            <button className="px-3 py-1 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50" disabled>
+            <button className="px-3 py-1 border border-sky-300 rounded-lg text-sm text-muted hover:bg-mist disabled:opacity-50" disabled>
               Next
             </button>
           </div>

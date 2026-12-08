@@ -8,30 +8,14 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        primary: {
-          50: '#eaf4fa',
-          100: '#d6e8f4',
-          200: '#ade1eb',
-          300: '#7fc4e0',
-          400: '#4db0d7',
-          500: '#2c97c5',
-          600: '#1b6f94',
-          700: '#165673',
-          800: '#154459',
-          900: '#143949',
-        },
-        gray: {
-          50: '#faf8f5',
-          100: '#f3f2ed',
-          200: '#e7e2d8',
-          300: '#d6d0c5',
-          400: '#b3a99c',
-          500: '#8c8275',
-          600: '#6b6358',
-          700: '#4a433a',
-          800: '#3d3630',
-          900: '#342e27',
-        },
+        navy: '#0a2a40',
+        teal: '#0f4c68',
+        blue: '#1d6f96',
+        sky: '#d6e8f5',
+        mist: '#e6f1f8',
+        gold: '#c9a03c',
+        ink: '#0d2233',
+        muted: '#5b7790',
       },
       fontFamily: {
         sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],

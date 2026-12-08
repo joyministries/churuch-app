@@ -20,7 +20,7 @@ export default function AdminLayout({
 
   if (!hydrated) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex items-center justify-center bg-mist">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
       </div>
     );
@@ -32,16 +32,16 @@ export default function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-mist">
       <Sidebar />
       <div className="lg:pl-64 flex flex-col min-h-screen">
-        <header className="sticky top-0 z-20 bg-white border-b border-gray-200">
+        <header className="sticky top-0 z-20 bg-white border-b border-sky-200">
           <div className="flex items-center justify-between px-6 py-4">
-            <h1 className="text-xl font-semibold text-gray-900">
+            <h1 className="text-xl font-semibold text-ink">
               {usePathname().split('/').slice(-1)[0] || 'Dashboard'}
             </h1>
             <div className="flex items-center gap-4">
-              <span className="text-sm text-gray-500 hidden sm:block">
+              <span className="text-sm text-muted hidden sm:block">
                 Joy Ministries Admin
               </span>
             </div>
