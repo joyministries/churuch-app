@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, ViewStyle, Pressable } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, ViewStyle, Pressable, StatusBar } from 'react-native';
 import { useSafeArea } from 'react-native-safe-area-context';
 import { theme } from '../lib/theme';
 import { Ionicons } from '@expo/vector-icons';
@@ -22,14 +22,17 @@ interface ScreenProps {
   showTabs?: boolean;
   activeTab?: string;
   onTabPress?: (t: string) => void;
+  statusBarStyle?: 'light-content' | 'dark-content';
+  translucentStatusBar?: boolean;
 }
 
-export function Screen({ children, title, style, scroll = true, rightAction, showTabs, activeTab, onTabPress }: ScreenProps) {
+export function Screen({ children, title, style, scroll = true, rightAction, showTabs, activeTab, onTabPress, statusBarStyle = 'dark-content', translucentStatusBar = false }: ScreenProps) {
   const insets = useSafeArea();
-  const topPadding = title ? spacing.xxxl : insets.top + spacing.xxxl;
+  const topPadding = title ? spacing.xxxl : translucentStatusBar ? 0 : insets.top + spacing.xxxl;
 
   return (
     <View style={styles.root}>
+      <StatusBar barStyle={statusBarStyle} />
       {title ? (
         <View style={[styles.header, { paddingTop: insets.top + spacing.xl }]}>
           <Text style={styles.title}>{title}</Text>

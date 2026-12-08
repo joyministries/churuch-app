@@ -147,12 +147,12 @@ export default function DashboardScreen({ navigation }: any) {
   const openEvent = (id: number) => navigation.navigate('EventDetail', { id });
 
   return (
-    <Screen scroll={false} style={styles.screen}>
+    <Screen scroll={false} style={styles.screen} translucentStatusBar={true} statusBarStyle="light-content">
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingTop: insets.top }]}
+        contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[palette.navy]} tintColor={palette.navy} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[palette.gold]} tintColor={palette.gold} />
         }
       >
         {/* Header — the church's own JOY plate, with the greeting printed on its foot. */}
