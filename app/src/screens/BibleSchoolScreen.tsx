@@ -12,12 +12,14 @@ import {
   ActivityIndicator,
   RefreshControl,
   Linking,
+  Image,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../lib/theme';
 import { api } from '../services/api';
 import { useAuthStore } from '../store';
+import { fetchTICUBooks, TICU_API_BASE, TICUBook } from '../services/ticuApi';
 
 const { palette, spacing, fonts } = theme;
 
@@ -66,13 +68,6 @@ const LEVEL_LABEL: Record<string, string> = {
   diploma: 'Diploma',
 };
 
-const ticuBooks = [
-  { id: 1, title: 'TICU Biblical Foundations', author: 'Dr. John Smith', blurb: 'A comprehensive guide to biblical foundations.', format: 'Paperback', price: 'R250', url: 'https://ticu.vercel.app/books/1' },
-  { id: 2, title: 'TICU Christian Leadership', author: 'Prof. Sarah Johnson', blurb: 'Leadership principles for Christian ministry.', format: 'Ebook', price: 'R180', url: 'https://ticu.vercel.app/books/2' },
-  { id: 3, title: 'TICU Worship Studies', author: 'Rev. Michael Brown', blurb: 'Understanding biblical worship principles.', format: 'Hardcover', price: 'R320', url: 'https://ticu.vercel.app/books/3' },
-  { id: 4, title: 'TICU Church History', author: 'Dr. Elizabeth White', blurb: 'A journey through church history.', format: 'Paperback', price: 'R280', url: 'https://ticu.vercel.app/books/4' },
-];
-
 export default function BibleSchoolScreen({ navigation }: any) {
   const insets = useSafeAreaInsets();
   const user = useAuthStore((s) => s.user);
@@ -95,6 +90,10 @@ export default function BibleSchoolScreen({ navigation }: any) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
+
+  // TICU Books
+  const [ticuBooks, setTicuBooks] = useState<TICUBook[]>([]);
+  const [ticuLoading, setTicuLoading] = useState(false);
 
   const load = async () => {
     try {
@@ -120,8 +119,21 @@ export default function BibleSchoolScreen({ navigation }: any) {
     } catch {}
   };
 
+  const loadTicuBooks = async () => {
+    setTicuLoading(true);
+    try {
+      const books = await fetchTICUBooks();
+      setTicuBooks(books);
+    } catch (error) {
+      console.error('Failed to load TICU books:', error);
+    } finally {
+      setTicuLoading(false);
+    }
+  };
+
   useEffect(() => {
     load();
+    loadTicuBooks();
   }, []);
 
   const refresh = async () => {
@@ -282,35 +294,52 @@ export default function BibleSchoolScreen({ navigation }: any) {
           </Pressable>
         ))}
 
-        {/* TICU Books (placeholder) */}
+        {/* TICU Books (from API) */}
         <Text style={styles.blockTitle}>TICU Book Store</Text>
         <Text style={styles.blockIntro}>
-          External resources from TICU. Browse and order books from our partner store.
+          Browse and order books from our partner store at TICU.
         </Text>
-        {ticuBooks.map((b) => (
-          <Pressable
-            key={b.id}
-            onPress={() => Linking.openURL(b.url)}
-            accessibilityRole="button"
-            accessibilityLabel={`${b.title} by ${b.author}`}
-            style={({ pressed }) => [styles.ticuBookCard, pressed && styles.ticuBookPressed]}
-          >
-            <View style={styles.ticuBookCover}>
-              <Ionicons name={b.format === 'ebook' ? 'tablet-portrait-outline' : 'book-outline'} size={20} color={palette.navy} />
-            </View>
-            <View style={styles.ticuBookBody}>
-              <Text style={styles.ticuBookTitle} numberOfLines={2}>{b.title}</Text>
-              <Text style={styles.ticuBookAuthor} numberOfLines={1}>{b.author}</Text>
-              {b.blurb ? (
-                <Text style={styles.ticuBookBlurb} numberOfLines={2}>{b.blurb}</Text>
-              ) : null}
-              <View style={styles.ticuBookFoot}>
-                <Text style={styles.ticuBookPrice}>{b.price}</Text>
-                <Text style={styles.ticuBookMeta}>{b.format}</Text>
+        {ticuLoading && (
+          <View style={styles.ticuLoading}>
+            <ActivityIndicator size="large" color={palette.navy} />
+            <Text style={styles.ticuLoadingText}>Loading books...</Text>
+          </View>
+        )}
+        {!ticuLoading && ticuBooks.length > 0 && (
+          ticuBooks.map((b) => (
+            <Pressable
+              key={b.id}
+              onPress={() => Linking.openURL(`${TICU_API_BASE}/public/books/${b.id}`)}
+              accessibilityRole="button"
+              accessibilityLabel={`${b.title} by ${b.author}`}
+              style={({ pressed }) => [styles.ticuBookCard, pressed && styles.ticuBookPressed]}
+            >
+              <View style={styles.ticuBookCover}>
+                {b.image_url ? (
+                  <Image source={{ uri: b.image_url }} style={styles.ticuBookCoverImage} resizeMode="cover" />
+                ) : (
+                  <Ionicons name={b.format === 'ebook' ? 'tablet-portrait-outline' : 'book-outline'} size={20} color={palette.navy} />
+                )}
               </View>
-            </View>
-          </Pressable>
-        ))}
+              <View style={styles.ticuBookBody}>
+                <Text style={styles.ticuBookTitle} numberOfLines={2}>{b.title}</Text>
+                <Text style={styles.ticuBookAuthor} numberOfLines={1}>{b.author}</Text>
+                {b.description ? (
+                  <Text style={styles.ticuBookBlurb} numberOfLines={2}>{b.description}</Text>
+                ) : null}
+                <View style={styles.ticuBookFoot}>
+                  <Text style={styles.ticuBookPrice}>{b.price || 'Price on request'}</Text>
+                  <Text style={styles.ticuBookMeta}>{b.format || 'Book'}</Text>
+                </View>
+              </View>
+            </Pressable>
+          ))
+        )}
+        {!ticuLoading && ticuBooks.length === 0 && (
+          <View style={styles.ticuEmpty}>
+            <Text style={styles.ticuEmptyText}>No books available at the moment.</Text>
+          </View>
+        )}
 
         <Text style={styles.blockTitle}>Enrol in a course</Text>
         <Text style={styles.blockIntro}>
@@ -760,4 +789,30 @@ const styles = StyleSheet.create({
   ticuBookFoot: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 6 },
   ticuBookPrice: { fontFamily: fonts.bold, fontSize: 14, color: palette.navy },
   ticuBookMeta: { fontFamily: fonts.regular, fontSize: 11.5, color: palette.muted },
+
+  // TICU Book Store API styles
+  ticuLoading: {
+    alignItems: 'center',
+    paddingVertical: spacing.xl,
+  },
+  ticuLoadingText: {
+    fontFamily: fonts.regular,
+    fontSize: 13,
+    color: palette.muted,
+    marginTop: spacing.sm,
+  },
+  ticuEmpty: {
+    alignItems: 'center',
+    paddingVertical: spacing.xl,
+  },
+  ticuEmptyText: {
+    fontFamily: fonts.regular,
+    fontSize: 13,
+    color: palette.muted,
+  },
+  ticuBookCoverImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 10,
+  },
 });
